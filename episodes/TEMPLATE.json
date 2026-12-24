@@ -1,0 +1,69 @@
+{
+  "id": "my_new_story",
+  "title": "Your Story Title Here",
+  "brand": "ROBLOXDUDE",
+  "duration": 120.0,
+  "voice": "en-US-AndrewNeural",
+  "output": "output/ROBLOXDUDE_My_New_Story.mp4",
+  "captionStyle": {
+    "y": 1380,
+    "fontSize": 92
+  },
+  "silenceWindows": [],
+  "musicCues": [
+    { "start": 0.0, "end": 40.0, "mood": "warm_ambient" },
+    { "start": 40.0, "end": 85.0, "mood": "emotional_piano" },
+    { "start": 85.0, "end": 114.0, "mood": "mystery_drone" },
+    { "start": 114.0, "end": 120.0, "mood": "outro_sting" }
+  ],
+  "sfxCues": [
+    { "time": 0.1, "type": "chime", "gain": 0.45 },
+    { "time": 40.0, "type": "whoosh", "gain": 0.40 },
+    { "time": 85.0, "type": "heartbeat", "gain": 0.60 },
+    { "time": 114.5, "type": "bell", "gain": 0.60 }
+  ],
+  "characters": {
+    "hero": {
+      "skin": "#F1C6A5",
+      "shirt": "#3C7DD9",
+      "jacketStripe": "#2455A4",
+      "pants": "#252B3B",
+      "hair": "#241D1A",
+      "hairStyle": "messy",
+      "headphones": true,
+      "accent": "#00E5FF"
+    }
+  },
+  "narration": [
+    {
+      "id": "s1",
+      "text": "Replace this with your opening hook. Keep the first three seconds punchy and mysterious.",
+      "rate": "+10%",
+      "pitch": "+0Hz",
+      "start": 0.25,
+      "maxEnd": 10.0
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1_open",
+      "start": 0.0,
+      "end": 114.0,
+      "world": "marble_mountains",
+      "camStart": [0, 3.0, 9.0],
+      "camEnd": [0, 2.2, 5.5],
+      "lookStart": [0, 1.8, -4.0],
+      "lookEnd": [0, 1.8, 0.0],
+      "actors": {
+        "hero": { "pos": [0, 0, 0], "rotY": 0.0, "pose": "idle", "expression": "neutral" }
+      }
+    },
+    {
+      "id": "s2_outro",
+      "type": "outro",
+      "start": 114.0,
+      "end": 120.0,
+      "tagline": "SUBSCRIBE FOR MORE STORIES"
+    }
+  ]
+}

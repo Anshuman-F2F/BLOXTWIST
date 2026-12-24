@@ -1,0 +1,82 @@
+name: Render ROBLOXDUDE Short
+
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "Path to episode JSON"
+        required: true
+        default: "episodes/last_voicemail.json"
+        type: string
+      mode:
+        description: "Render preview contact sheet or full MP4"
+        required: true
+        default: "preview"
+        type: choice
+        options:
+          - preview
+          - full
+      fps:
+        description: "Frames per second (full mode)"
+        required: false
+        default: "24"
+        type: string
+      workers:
+        description: "Parallel Chromium workers"
+        required: false
+        default: "2"
+        type: string
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Python dependencies & Chromium
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: Generate narration, captions, music, SFX & master mix
+        run: |
+          python3 generate_narration.py --episode "${{ inputs.episode }}"
+          python3 build_captions.py
+          python3 generate_audio.py --episode "${{ inputs.episode }}"
+          python3 mix_master_audio.py --episode "${{ inputs.episode }}"
+
+      - name: Render preview contact sheet
+        if: ${{ inputs.mode == 'preview' }}
+        run: |
+          python3 render_video.py --episode "${{ inputs.episode }}" --preview
+
+      - name: Render full MP4
+        if: ${{ inputs.mode == 'full' }}
+        run: |
+          python3 render_video.py --episode "${{ inputs.episode }}" --full --fps "${{ inputs.fps }}" --workers "${{ inputs.workers }}"
+
+      - name: Upload preview artifacts
+        if: ${{ inputs.mode == 'preview' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: robloxdude-preview
+          path: preview_frames/
+
+      - name: Upload final MP4 artifact
+        if: ${{ inputs.mode == 'full' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: robloxdude-video
+          path: output/*.mp4
