@@ -4,9 +4,27 @@ on:
   workflow_dispatch:
     inputs:
       episode:
-        description: "Path to episode JSON"
+        description: "Pick an episode to render"
         required: true
-        default: "episodes/last_voicemail.json"
+        default: "episodes/door_countdown.json"
+        type: choice
+        options:
+          - episodes/door_countdown.json
+          - episodes/forgotten_rain.json
+          - episodes/sneeze_swap.json
+          - episodes/jump_multiplier.json
+          - episodes/shadow_3am_part1.json
+          - episodes/last_voicemail.json
+          - custom
+      custom_episode:
+        description: "Only used if episode = custom (path to JSON)"
+        required: false
+        default: ""
+        type: string
+      brand:
+        description: "Channel name override (e.g. BlockTown Tales)"
+        required: false
+        default: "BlockTown Tales"
         type: string
       mode:
         description: "Render preview contact sheet or full MP4"
@@ -17,12 +35,12 @@ on:
           - preview
           - full
       fps:
-        description: "Frames per second (full mode)"
+        description: "Frames per second (full mode: 24 fast, 30 smooth)"
         required: false
-        default: "24"
+        default: "30"
         type: string
       workers:
-        description: "Parallel Chromium workers"
+        description: "Parallel Chromium workers (2 recommended on GitHub runners)"
         required: false
         default: "2"
         type: string
@@ -34,6 +52,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Resolve episode path
+        id: ep
+        run: |
+          if [ "${{ inputs.episode }}" = "custom" ]; then
+            echo "path=${{ inputs.custom_episode }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=${{ inputs.episode }}" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -50,33 +77,42 @@ jobs:
           playwright install chromium
           playwright install-deps chromium
 
-      - name: Generate narration, captions, music, SFX & master mix
+      - name: Generate narration, captions, SRT, music, SFX & master mix
         run: |
-          python3 generate_narration.py --episode "${{ inputs.episode }}"
-          python3 build_captions.py
-          python3 generate_audio.py --episode "${{ inputs.episode }}"
-          python3 mix_master_audio.py --episode "${{ inputs.episode }}"
+          python3 generate_narration.py --episode "${{ steps.ep.outputs.path }}"
+          python3 build_captions.py --episode "${{ steps.ep.outputs.path }}"
+          python3 generate_audio.py --episode "${{ steps.ep.outputs.path }}"
+          python3 mix_master_audio.py --episode "${{ steps.ep.outputs.path }}"
 
-      - name: Render preview contact sheet
+      - name: Render preview contact sheet + cover
         if: ${{ inputs.mode == 'preview' }}
         run: |
-          python3 render_video.py --episode "${{ inputs.episode }}" --preview
+          python3 render_video.py --episode "${{ steps.ep.outputs.path }}" --preview --brand "${{ inputs.brand }}"
 
-      - name: Render full MP4
+      - name: Render full 1080x1920 MP4 + cover + metadata
         if: ${{ inputs.mode == 'full' }}
         run: |
-          python3 render_video.py --episode "${{ inputs.episode }}" --full --fps "${{ inputs.fps }}" --workers "${{ inputs.workers }}"
+          python3 render_video.py --episode "${{ steps.ep.outputs.path }}" --full --fps "${{ inputs.fps }}" --workers "${{ inputs.workers }}" --brand "${{ inputs.brand }}"
 
-      - name: Upload preview artifacts
+      - name: Upload preview bundle (contact sheet + cover + SRT + metadata)
         if: ${{ inputs.mode == 'preview' }}
         uses: actions/upload-artifact@v4
         with:
           name: robloxdude-preview
-          path: preview_frames/
+          path: |
+            preview_frames/
+            output/cover.jpg
+            output/metadata.txt
+            audio/subtitles.srt
 
-      - name: Upload final MP4 artifact
+      - name: Upload final Short bundle (MP4 + cover + SRT + metadata + sheet)
         if: ${{ inputs.mode == 'full' }}
         uses: actions/upload-artifact@v4
         with:
           name: robloxdude-video
-          path: output/*.mp4
+          path: |
+            output/*.mp4
+            output/cover.jpg
+            output/metadata.txt
+            audio/subtitles.srt
+            preview_frames/contact_sheet.jpg

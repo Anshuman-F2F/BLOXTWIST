@@ -1,0 +1,228 @@
+{
+  "id": "forgotten_rain",
+  "title": "In this world, forgotten words fall like rain 🌧️",
+  "brand": "BlockTown Tales",
+  "watermark": "@blocktowntales",
+  "autoTiming": true,
+  "beatGap": 0.12,
+  "leadIn": 0.12,
+  "tailPad": 0.35,
+  "voice": "en-US-AndrewNeural",
+  "output": "output/BlockTownTales_Forgotten_Rain.mp4",
+  "coverTime": 14.0,
+  "youtube": {
+    "title": "In this world, forgotten words fall like rain 🌧️",
+    "description": "Every time someone forgets to say 'I love you', a glowing drop falls on their roof. Then my grandpa's house flooded.\n\nSubscribe to BlockTown Tales for more emotional stories!\n\n#roblox #shorts #emotional #inthistown",
+    "tags": ["roblox", "roblox animation", "in this world", "emotional story", "sad roblox story", "grandpa", "shorts"],
+    "pinnedComment": "Go tell someone you love them today. ❤️"
+  },
+  "captionStyle": {
+    "y": 1350,
+    "fontSize": 98,
+    "maxWords": 2
+  },
+  "silenceSegs": ["s7"],
+  "musicCues": [
+    { "startSeg": "s1", "endSeg": "s4", "mood": "warm_ambient" },
+    { "startSeg": "s5", "endSeg": "s8", "mood": "sad_musicbox" },
+    { "startSeg": "s9", "endSeg": "s9", "mood": "emotional_piano" }
+  ],
+  "sfxCues": [
+    { "atSeg": "s1", "type": "chime", "gain": 0.42 },
+    { "atSeg": "s2", "type": "rain_ambience", "gain": 0.45 },
+    { "atSeg": "s4", "type": "thunder", "gain": 0.55 },
+    { "atSeg": "s4", "offset": 0.3, "type": "rain_ambience", "gain": 0.60 },
+    { "atSeg": "s5", "type": "door_creak", "gain": 0.52 },
+    { "atSeg": "s7", "type": "heartbeat", "gain": 0.55 },
+    { "atSeg": "s9", "type": "ding", "gain": 0.58 }
+  ],
+  "characters": {
+    "maya": {
+      "skin": "#F4CCB2",
+      "shirt": "#E07A5F",
+      "shirtStyle": "hoodie",
+      "pants": "#2F3E46",
+      "hair": "#3B2820",
+      "hairStyle": "ponytail",
+      "accent": "#FFE600"
+    },
+    "grandpa": {
+      "skin": "#E6BFA4",
+      "shirt": "#4A6B82",
+      "shirtStyle": "flannel",
+      "pants": "#353A47",
+      "hair": "#E2E4E9",
+      "hairStyle": "grandpa",
+      "glasses": true,
+      "mustache": true
+    },
+    "kid": {
+      "skin": "#D9A482",
+      "shirt": "#5C677D",
+      "shirtStyle": "stripes",
+      "pants": "#2B2D42",
+      "hair": "#1E1A18",
+      "hairStyle": "short"
+    },
+    "coolkid": {
+      "skin": "#F3CBB0",
+      "shirt": "#2A9D8F",
+      "shirtStyle": "varsity",
+      "jacketStripe": "#FFE66D",
+      "pants": "#252B3B",
+      "hair": "#5C3A21",
+      "hairStyle": "messy"
+    }
+  },
+  "narration": [
+    { "id": "s1", "text": "In this world, every forgotten I love you falls as a glowing raindrop.", "rate": "+8%", "pitch": "-1Hz" },
+    { "id": "s2", "text": "Popular kids live under bright blue skies.", "rate": "+9%" },
+    { "id": "s3", "text": "The quiet kid down the block always walked beneath one tiny cloud.", "rate": "+7%", "pitch": "-1Hz" },
+    { "id": "s4", "text": "Then one afternoon, a huge white storm poured straight over grandpa's house.", "rate": "+7%", "pitch": "-2Hz" },
+    { "id": "s5", "text": "I ran inside, terrified he was lonely.", "rate": "+6%", "pitch": "-2Hz" },
+    { "id": "s6", "text": "I found him on the couch holding a dusty notebook full of my old drawings.", "rate": "+4%", "pitch": "-3Hz" },
+    { "id": "s7", "text": "The rain wasn't words we forgot to tell him.", "rate": "+2%", "pitch": "-3Hz" },
+    { "id": "s8", "text": "It was every I love you he was too scared to say out loud.", "rate": "+1%", "pitch": "-3Hz" },
+    { "id": "s9", "text": "When I wrapped my arms around him... the sun finally broke through.", "rate": "+2%", "pitch": "-1Hz" }
+  ],
+  "scenes": [
+    {
+      "id": "fr1_hook",
+      "seg": "s1",
+      "world": "town_street",
+      "skyMood": "day",
+      "camStart": [0.0, 2.6, 7.6],
+      "camEnd": [0.0, 2.3, 5.4],
+      "lookStart": [0, 2.2, 0.0],
+      "lookEnd": [0, 2.6, 0.0],
+      "badge": "FORGOTTEN WORDS = RAIN",
+      "badgeColor": "#7CEFFF",
+      "actors": {
+        "maya": { "pos": [0.0, 0.0, 0.0], "rotY": 0.1, "pose": "look_up", "expression": "neutral" }
+      },
+      "props": [
+        { "type": "rain_cloud", "attachTo": "maya", "pos": [0, 4.6, 0], "color": "#FFFFFF", "dropColor": "#A8F0FF", "dropType": "paper", "glow": true, "dropCount": 14 }
+      ]
+    },
+    {
+      "id": "fr2_sunny",
+      "seg": "s2",
+      "world": "town_street",
+      "skyMood": "day",
+      "camStart": [1.8, 2.3, 6.2],
+      "camEnd": [0.4, 2.2, 5.0],
+      "lookStart": [0.0, 1.9, 0.0],
+      "lookEnd": [0.0, 2.0, 0.0],
+      "actors": {
+        "coolkid": { "pos": [0.0, 0.0, 0.0], "rotY": 0.0, "pose": "celebrate", "expression": "laugh" }
+      },
+      "props": [
+        { "type": "flower", "pos": [-1.8, 0.0, 0.6], "color": "#FF6B9E" },
+        { "type": "flower", "pos": [1.8, 0.0, 0.4], "color": "#FFD43B" }
+      ]
+    },
+    {
+      "id": "fr3_quiet_kid",
+      "seg": "s3",
+      "world": "town_street",
+      "skyMood": "storm",
+      "camStart": [-1.2, 2.4, 6.2],
+      "camEnd": [0.4, 2.1, 4.8],
+      "lookStart": [0.0, 2.0, 0.0],
+      "lookEnd": [0.0, 2.2, 0.0],
+      "actors": {
+        "kid": { "pos": [-1.2, 0.0, 0.0], "posEnd": [0.8, 0.0, 0.0], "rotY": 1.4, "pose": "slump", "expression": "sad" }
+      },
+      "props": [
+        { "type": "rain_cloud", "attachTo": "kid", "pos": [0, 4.3, 0], "color": "#8FA6BF", "dropColor": "#B8E8FF", "dropCount": 20 }
+      ]
+    },
+    {
+      "id": "fr4_grandpa_storm",
+      "seg": "s4",
+      "world": "porch_door",
+      "skyMood": "storm",
+      "camStart": [0.0, 2.8, 8.8],
+      "camEnd": [0.0, 2.4, 6.2],
+      "lookStart": [0.0, 3.0, -2.0],
+      "lookEnd": [0.0, 3.2, -2.2],
+      "actors": {
+        "maya": { "pos": [-1.2, 0.0, 2.2], "posEnd": [-0.4, 0.0, 0.6], "rotY": 2.9, "pose": "run", "expression": "scared" }
+      },
+      "props": [
+        { "type": "rain_cloud", "pos": [0.0, 5.4, -1.6], "scale": 2.2, "color": "#F0F8FF", "dropColor": "#FFFFFF", "glow": true, "dropCount": 36, "dropHeight": 5.6 }
+      ]
+    },
+    {
+      "id": "fr5_run_inside",
+      "seg": "s5",
+      "world": "living_room_night",
+      "doorOpen": 0.9,
+      "doorOpenEnd": 0.4,
+      "camStart": [1.4, 2.3, 5.4],
+      "camEnd": [0.2, 2.2, 4.0],
+      "lookStart": [-1.2, 1.8, -1.4],
+      "lookEnd": [-1.4, 1.9, -1.5],
+      "actors": {
+        "maya": { "pos": [1.8, 0.0, 0.4], "posEnd": [0.3, 0.0, -0.4], "rotY": -1.5, "pose": "walk", "expression": "scared" },
+        "grandpa": { "pos": [-1.6, 0.12, -1.4], "rotY": 0.25, "pose": "sit", "expression": "sad" }
+      }
+    },
+    {
+      "id": "fr6_notebook",
+      "seg": "s6",
+      "world": "warm_room",
+      "camStart": [-0.6, 2.4, 4.4],
+      "camEnd": [0.0, 2.3, 3.4],
+      "lookStart": [0, 1.9, 0],
+      "lookEnd": [0, 2.0, 0],
+      "actors": {
+        "grandpa": { "pos": [0.0, 0.0, 0.0], "rotY": 0.05, "pose": "hold_box", "expression": "crying" }
+      },
+      "props": [
+        { "type": "notebook", "pos": [0.0, 1.8, 1.1], "scale": 0.95 }
+      ]
+    },
+    {
+      "id": "fr7_twist_card",
+      "seg": "s7",
+      "type": "title_card",
+      "title": "NOT WORDS\nWE FORGOT...",
+      "subtitle": "WORDS HE HID.",
+      "accent": "#7CEFFF"
+    },
+    {
+      "id": "fr8_close_grandpa",
+      "seg": "s8",
+      "world": "warm_room",
+      "camStart": [0.3, 2.7, 7.2],
+      "camEnd": [0.0, 2.6, 6.0],
+      "lookStart": [0, 2.5, 0],
+      "lookEnd": [0, 2.6, 0],
+      "fov": 52,
+      "actors": {
+        "grandpa": { "pos": [0.0, 0.0, 0.0], "rotY": 0.0, "pose": "slump", "expression": "crying" }
+      },
+      "props": [
+        { "type": "rain_cloud", "pos": [0.0, 4.3, 0.0], "color": "#FFFFFF", "dropColor": "#C8F4FF", "glow": true, "dropType": "paper", "dropCount": 14 }
+      ]
+    },
+    {
+      "id": "fr9_sun_breaks",
+      "seg": "s9",
+      "world": "rooftop_sunset",
+      "camStart": [0.0, 2.5, 7.4],
+      "camEnd": [0.0, 2.8, 8.6],
+      "lookStart": [0.0, 2.2, 0.0],
+      "lookEnd": [0.0, 2.5, -1.5],
+      "fov": 50,
+      "actors": {
+        "maya": { "pos": [-1.05, 0.0, 0.0], "rotY": 0.35, "pose": "wave", "expression": "happy" },
+        "grandpa": { "pos": [1.05, 0.0, 0.0], "rotY": -0.35, "pose": "idle", "expression": "smile" }
+      },
+      "props": [
+        { "type": "heart", "pos": [0.0, 3.8, 0.2], "scale": 1.15, "bob": 0.14 }
+      ]
+    }
+  ]
+}

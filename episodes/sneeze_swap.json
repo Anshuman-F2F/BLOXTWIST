@@ -1,0 +1,266 @@
+{
+  "id": "sneeze_swap",
+  "title": "In this town, sneezing swaps your outfit 🤧",
+  "brand": "BlockTown Tales",
+  "watermark": "@blocktowntales",
+  "autoTiming": true,
+  "beatGap": 0.08,
+  "leadIn": 0.10,
+  "tailPad": 0.10,
+  "voice": "en-US-AndrewNeural",
+  "output": "output/BlockTownTales_Sneeze_Swap.mp4",
+  "coverTime": 18.0,
+  "youtube": {
+    "title": "In this town, sneezing swaps your outfit 🤧",
+    "description": "Every sneeze swaps your clothes with the closest person — and today is School Picture Day.\n\nSubscribe to BlockTown Tales for daily weird towns!\n\n#roblox #shorts #funny #inthistown",
+    "tags": ["roblox", "roblox animation", "in this town", "funny roblox", "school picture day", "comedy shorts", "shorts"],
+    "pinnedComment": "Who would you accidentally swap outfits with? 😂"
+  },
+  "captionStyle": {
+    "y": 1350,
+    "fontSize": 102,
+    "maxWords": 2
+  },
+  "musicCues": [
+    { "startSeg": "s1", "endSeg": "s5", "mood": "whimsical_town" },
+    { "startSeg": "s6", "endSeg": "s9", "mood": "chase_beat" }
+  ],
+  "sfxCues": [
+    { "atSeg": "s1", "type": "sneeze", "gain": 0.78 },
+    { "atSeg": "s1", "offset": 0.45, "type": "pop", "gain": 0.85 },
+    { "atSeg": "s2", "type": "bounce", "gain": 0.65 },
+    { "atSeg": "s3", "type": "sneeze", "gain": 0.70 },
+    { "atSeg": "s3", "offset": 0.45, "type": "pop", "gain": 0.80 },
+    { "atSeg": "s5", "type": "heartbeat", "gain": 0.68 },
+    { "atSeg": "s7", "type": "sneeze", "gain": 0.90 },
+    { "atSeg": "s8", "type": "camera_flash", "gain": 0.92 },
+    { "atSeg": "s8", "offset": 0.2, "type": "vine_boom", "gain": 0.85 },
+    { "atSeg": "s9", "type": "reverse_suck", "gain": 0.72 }
+  ],
+  "characters": {
+    "sam": {
+      "skin": "#F2C6A5",
+      "shirt": "#2B6DE0",
+      "shirtStyle": "school",
+      "pants": "#252B3B",
+      "hair": "#3B2820",
+      "hairStyle": "messy",
+      "accent": "#FFE600"
+    },
+    "dad": {
+      "skin": "#E6B898",
+      "shirt": "#262B36",
+      "shirtStyle": "suit",
+      "pants": "#1C2029",
+      "hair": "#2E2420",
+      "hairStyle": "short",
+      "mustache": true,
+      "accent": "#E03131"
+    },
+    "principal": {
+      "skin": "#D9A482",
+      "shirt": "#6B4E71",
+      "shirtStyle": "suit",
+      "pants": "#2C2230",
+      "hair": "#DDE0E6",
+      "hairStyle": "grandpa",
+      "glasses": true,
+      "accent": "#FFD43B"
+    },
+    "banana_kid": {
+      "skin": "#F4D0B5",
+      "shirt": "#FFE234",
+      "shirtStyle": "banana",
+      "pants": "#FFE234",
+      "hairStyle": "banana_hood"
+    }
+  },
+  "narration": [
+    { "id": "s1", "text": "In this town, every time you sneeze, you swap outfits with the closest person.", "rate": "+16%" },
+    { "id": "s2", "text": "Dad went to work wearing my polka-dot pajamas.", "rate": "+16%" },
+    { "id": "s3", "text": "Our principal sneezed and got stuck in a giant banana suit.", "rate": "+16%" },
+    { "id": "s4", "text": "And today was the worst day possible. School picture day.", "rate": "+14%" },
+    { "id": "s5", "text": "I held my breath past the dusty lockers, sweating bullets.", "rate": "+15%" },
+    { "id": "s6", "text": "I sat on the photo stool. One second away from a normal picture.", "rate": "+14%" },
+    { "id": "s7", "text": "Then the kid next to me yelled... Achoo!", "rate": "+13%", "pitch": "+2Hz" },
+    { "id": "s8", "text": "Flash! Frozen forever in the school yearbook as a giant banana.", "rate": "+15%" },
+    { "id": "s9", "text": "And the worst part is... my nose just started twitching again.", "rate": "+14%" }
+  ],
+  "scenes": [
+    {
+      "id": "ss1_hook",
+      "seg": "s1",
+      "world": "town_street",
+      "skyMood": "day",
+      "camStart": [0.0, 2.2, 5.8],
+      "camEnd": [0.0, 2.1, 4.4],
+      "lookStart": [0, 1.9, 0],
+      "lookEnd": [0, 2.0, 0],
+      "speedLines": 0.45,
+      "badge": "SNEEZE = OUTFIT SWAP",
+      "actors": {
+        "sam": { "pos": [-1.0, 0.0, 0.0], "rotY": 0.4, "pose": "sneeze", "expression": "sneeze" },
+        "dad": { "pos": [1.0, 0.0, 0.0], "rotY": -0.4, "pose": "shock", "expression": "shocked" }
+      }
+    },
+    {
+      "id": "ss2_dad_pj",
+      "seg": "s2",
+      "world": "town_street",
+      "skyMood": "day",
+      "camStart": [0.8, 2.2, 5.4],
+      "camEnd": [-0.2, 2.1, 4.2],
+      "lookStart": [0, 1.9, 0],
+      "lookEnd": [0, 2.0, 0],
+      "flashOnEnter": true,
+      "flashStrength": 0.65,
+      "actors": {
+        "dad": {
+          "pos": [0.0, 0.0, 0.0],
+          "rotY": 0.0,
+          "pose": "shrug",
+          "expression": "deadpan",
+          "shirt": "#3B82F6",
+          "shirtStyle": "pajamas",
+          "pants": "#3B82F6"
+        }
+      }
+    },
+    {
+      "id": "ss3_principal",
+      "seg": "s3",
+      "world": "school_hallway",
+      "camStart": [0.0, 2.2, 5.8],
+      "camEnd": [0.0, 2.1, 4.2],
+      "lookStart": [0, 2.0, 0],
+      "lookEnd": [0, 2.1, 0],
+      "flashOnEnter": true,
+      "flashStrength": 0.70,
+      "actors": {
+        "principal": {
+          "pos": [0.0, 0.0, 0.0],
+          "rotY": 0.0,
+          "pose": "facepalm",
+          "expression": "angry",
+          "shirt": "#FFE234",
+          "shirtStyle": "banana",
+          "hairStyle": "banana_hood"
+        }
+      }
+    },
+    {
+      "id": "ss4_picture_day",
+      "seg": "s4",
+      "world": "school_hallway",
+      "camStart": [0.0, 2.4, 7.6],
+      "camEnd": [0.0, 2.2, 5.2],
+      "lookStart": [0, 2.0, -3.5],
+      "lookEnd": [0, 2.0, -3.8],
+      "badge": "SCHOOL PICTURE DAY",
+      "badgeColor": "#FFE600",
+      "actors": {
+        "sam": { "pos": [0.0, 0.0, 0.5], "rotY": 0.0, "pose": "idle", "expression": "scared" }
+      }
+    },
+    {
+      "id": "ss5_sneak_hall",
+      "seg": "s5",
+      "world": "school_hallway",
+      "camStart": [-1.4, 2.1, 6.2],
+      "camEnd": [1.0, 2.0, 4.8],
+      "lookStart": [0, 1.9, 0],
+      "lookEnd": [0, 1.9, 0],
+      "fov": 50,
+      "actors": {
+        "sam": { "pos": [-1.6, 0.0, 0.0], "posEnd": [1.4, 0.0, 0.0], "rotY": 0.85, "pose": "sneak", "expression": "scared" }
+      }
+    },
+    {
+      "id": "ss6_stool",
+      "seg": "s6",
+      "world": "school_hallway",
+      "camStart": [0.0, 2.3, 2.4],
+      "camEnd": [0.0, 2.2, 1.4],
+      "lookStart": [0, 1.9, -4.2],
+      "lookEnd": [0, 2.0, -4.2],
+      "fov": 50,
+      "actors": {
+        "sam": { "pos": [-0.6, 0.25, -4.1], "rotY": 0.0, "pose": "sit", "expression": "smile" },
+        "banana_kid": { "pos": [1.2, 0.0, -3.8], "rotY": -0.3, "pose": "idle", "expression": "neutral" }
+      }
+    },
+    {
+      "id": "ss7_achoo",
+      "seg": "s7",
+      "world": "school_hallway",
+      "camStart": [0.4, 2.4, 2.6],
+      "camEnd": [0.4, 2.3, 1.4],
+      "lookStart": [0.3, 2.1, -3.8],
+      "lookEnd": [0.3, 2.2, -3.8],
+      "fovStart": 54,
+      "fovEnd": 44,
+      "speedLines": 0.72,
+      "shake": 0.06,
+      "actors": {
+        "sam": { "pos": [-0.7, 0.25, -4.1], "rotY": 0.3, "pose": "shock", "expression": "shocked" },
+        "banana_kid": { "pos": [1.2, 0.0, -3.8], "rotY": -0.45, "pose": "sneeze", "expression": "sneeze" }
+      }
+    },
+    {
+      "id": "ss8_flash_banana",
+      "seg": "s8",
+      "world": "school_hallway",
+      "camStart": [0.0, 2.4, 2.6],
+      "camEnd": [0.0, 2.3, 1.6],
+      "lookStart": [0, 2.1, -4.1],
+      "lookEnd": [0, 2.2, -4.1],
+      "fov": 52,
+      "flashOnEnter": true,
+      "flashColor": "#FFFFFF",
+      "flashStrength": 0.95,
+      "badge": "YEARBOOK 2026 📸",
+      "actors": {
+        "sam": {
+          "pos": [-0.6, 0.25, -4.1],
+          "rotY": 0.0,
+          "pose": "sit",
+          "expression": "deadpan",
+          "shirt": "#FFE234",
+          "shirtStyle": "banana",
+          "hairStyle": "banana_hood"
+        },
+        "banana_kid": {
+          "pos": [1.2, 0.0, -3.8],
+          "rotY": -0.35,
+          "pose": "celebrate",
+          "expression": "laugh",
+          "shirt": "#2B6DE0",
+          "shirtStyle": "school",
+          "hairStyle": "messy"
+        }
+      }
+    },
+    {
+      "id": "ss9_loop",
+      "seg": "s9",
+      "world": "town_street",
+      "skyMood": "day",
+      "camStart": [0.0, 2.5, 6.8],
+      "camEnd": [0.0, 2.4, 5.4],
+      "lookStart": [0, 2.2, 0],
+      "lookEnd": [0, 2.3, 0],
+      "fov": 52,
+      "actors": {
+        "sam": {
+          "pos": [0.0, 0.0, 0.0],
+          "rotY": 0.0,
+          "pose": "sneeze",
+          "expression": "sneeze",
+          "shirt": "#FFE234",
+          "shirtStyle": "banana",
+          "hairStyle": "banana_hood"
+        }
+      }
+    }
+  ]
+}

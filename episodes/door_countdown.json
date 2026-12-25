@@ -1,0 +1,271 @@
+{
+  "id": "door_countdown",
+  "title": "In this town, every door has a countdown 🚪",
+  "brand": "BlockTown Tales",
+  "watermark": "@blocktowntales",
+  "autoTiming": true,
+  "beatGap": 0.10,
+  "leadIn": 0.12,
+  "tailPad": 0.25,
+  "voice": "en-US-AndrewNeural",
+  "output": "output/BlockTownTales_Door_Countdown.mp4",
+  "coverTime": 1.6,
+  "youtube": {
+    "title": "In this town, every door has a countdown 🚪",
+    "description": "In this town, a glowing timer floats above every front door. Nobody knows what happens at zero.\n\nSubscribe to BlockTown Tales for the next twist!\n\n#roblox #shorts #animation #inthistown",
+    "tags": ["roblox", "roblox animation", "in this town", "roblox stories", "mystery shorts", "plot twist", "shorts"],
+    "pinnedComment": "Would you open the door at 00:00? 👇"
+  },
+  "captionStyle": {
+    "y": 1350,
+    "fontSize": 100,
+    "maxWords": 2
+  },
+  "silenceSegs": ["s8"],
+  "musicCues": [
+    { "startSeg": "s1", "endSeg": "s5", "mood": "mystery_drone" },
+    { "startSeg": "s6", "endSeg": "s7", "mood": "horror_tension" },
+    { "startSeg": "s8", "endSeg": "s9", "mood": "horror_tension" }
+  ],
+  "sfxCues": [
+    { "atSeg": "s1", "type": "chime", "gain": 0.45 },
+    { "atSeg": "s2", "type": "whoosh", "gain": 0.40 },
+    { "atSeg": "s3", "type": "clock_tick", "gain": 0.72 },
+    { "atSeg": "s3", "offset": 0.9, "type": "clock_tick", "gain": 0.75 },
+    { "atSeg": "s3", "offset": 1.8, "type": "clock_tick", "gain": 0.78 },
+    { "atSeg": "s4", "type": "heartbeat", "gain": 0.65 },
+    { "atSeg": "s5", "type": "riser", "gain": 0.68 },
+    { "atSeg": "s6", "type": "door_creak", "gain": 0.75 },
+    { "atSeg": "s7", "type": "gasp", "gain": 0.60 },
+    { "atSeg": "s8", "type": "vine_boom", "gain": 0.95 },
+    { "atSeg": "s9", "type": "glitch", "gain": 0.55 },
+    { "atSeg": "s9", "offset": 0.4, "type": "door_slam", "gain": 0.90 }
+  ],
+  "characters": {
+    "leo": {
+      "skin": "#F1C6A5",
+      "shirt": "#2E75D3",
+      "shirtStyle": "hoodie",
+      "pants": "#252B3B",
+      "hair": "#241D1A",
+      "hairStyle": "messy",
+      "accent": "#00E5FF"
+    },
+    "neighbor": {
+      "skin": "#E7BA9A",
+      "shirt": "#6C757D",
+      "shirtStyle": "flannel",
+      "pants": "#2E3548",
+      "hair": "#D8DCE3",
+      "hairStyle": "grandpa",
+      "glasses": true,
+      "mustache": true
+    },
+    "mom": {
+      "skin": "#F3CCB0",
+      "shirt": "#C44757",
+      "shirtStyle": "plain",
+      "pants": "#2B3A4E",
+      "hair": "#3B2820",
+      "hairStyle": "ponytail",
+      "accent": "#FFE600"
+    },
+    "kid": {
+      "skin": "#D9A482",
+      "shirt": "#2B9348",
+      "shirtStyle": "stripes",
+      "pants": "#2B2D42",
+      "hair": "#1C1A19",
+      "hairStyle": "cap",
+      "hatColor": "#E63946"
+    },
+    "shadow": {
+      "type": "entity",
+      "color": "#06080F",
+      "eyeColor": "#FF3B30",
+      "scale": 1.02
+    }
+  },
+  "narration": [
+    { "id": "s1", "text": "In this town, a glowing timer floats above every front door.", "rate": "+14%" },
+    { "id": "s2", "text": "Nobody knows what happens at zero, because most timers say fifty years.", "rate": "+13%" },
+    { "id": "s3", "text": "Until Tuesday morning. Mr. Vance's door suddenly dropped to ten seconds.", "rate": "+14%" },
+    { "id": "s4", "text": "The whole neighborhood froze outside his porch, waiting for a monster.", "rate": "+13%" },
+    { "id": "s5", "text": "Five. Four. Three. Two. One.", "rate": "+6%", "pitch": "-2Hz" },
+    { "id": "s6", "text": "At zero, the red door clicked open... and nothing came out.", "rate": "+10%", "pitch": "-3Hz" },
+    { "id": "s7", "text": "Everyone laughed and walked home. Except me.", "rate": "+8%", "pitch": "-3Hz" },
+    { "id": "s8", "text": "Because I looked closely. Every house timer was counting UP.", "rate": "+4%", "pitch": "-4Hz" },
+    { "id": "s9", "text": "Only my front door said five seconds... and I was locked outside.", "rate": "+8%", "pitch": "-5Hz" }
+  ],
+  "scenes": [
+    {
+      "id": "sc1_hook",
+      "seg": "s1",
+      "world": "porch_door",
+      "skyMood": "day",
+      "camStart": [0.8, 2.7, 9.2],
+      "camEnd": [0.4, 2.6, 7.6],
+      "lookStart": [0, 2.6, -2.5],
+      "lookEnd": [0, 2.8, -2.5],
+      "fov": 48,
+      "badge": "RULE #1: WATCH THE TIMER",
+      "actors": {
+        "leo": { "pos": [-1.25, 0.0, 1.4], "rotY": 0.45, "pose": "point", "expression": "shocked" }
+      },
+      "props": [
+        { "type": "door_timer", "pos": [0.0, 4.45, -2.55], "text": "52:04:11", "color": "#4DFF88" }
+      ]
+    },
+    {
+      "id": "sc2_town_wide",
+      "seg": "s2",
+      "world": "town_street",
+      "skyMood": "day",
+      "camStart": [2.2, 3.8, 8.8],
+      "camEnd": [0.8, 3.4, 5.2],
+      "lookStart": [-2.8, 2.4, -7.5],
+      "lookEnd": [-3.4, 2.5, -9.0],
+      "fov": 62,
+      "actors": {
+        "leo": { "pos": [-2.2, 0.0, 0.5], "posEnd": [-2.6, 0.0, -2.5], "rotY": 0.35, "pose": "walk", "expression": "neutral" },
+        "mom": { "pos": [-5.2, 0.14, -2.2], "rotY": 1.15, "pose": "wave", "expression": "smile" }
+      },
+      "props": [
+        { "type": "floating_label", "pos": [-7.4, 4.8, -2.0], "text": "54 YRS", "color": "#4DFF88", "width": 2.4, "height": 0.88 },
+        { "type": "floating_label", "pos": [-7.4, 4.8, -12.5], "text": "68 YRS", "color": "#4DFF88", "width": 2.4, "height": 0.88 }
+      ]
+    },
+    {
+      "id": "sc3_drop_ten",
+      "seg": "s3",
+      "world": "porch_door",
+      "skyMood": "day",
+      "camStart": [0.6, 2.6, 7.6],
+      "camEnd": [0.2, 2.7, 6.2],
+      "lookStart": [0, 2.8, -2.2],
+      "lookEnd": [0, 3.2, -2.4],
+      "fovStart": 50,
+      "fovEnd": 44,
+      "flashOnEnter": true,
+      "flashColor": "#FF3B30",
+      "flashStrength": 0.45,
+      "badge": "WARNING",
+      "badgeColor": "#FF3B30",
+      "actors": {
+        "neighbor": { "pos": [1.05, 0.30, -0.8], "rotY": -0.25, "pose": "shock", "expression": "shocked" },
+        "leo": { "pos": [-1.25, 0.0, 1.4], "rotY": 0.35, "pose": "point", "expression": "shocked" }
+      },
+      "props": [
+        { "type": "door_timer", "pos": [0.0, 4.45, -2.55], "countdownFrom": 10, "countdownTo": 6, "color": "#FF3B30", "pulse": true }
+      ]
+    },
+    {
+      "id": "sc4_crowd_waits",
+      "seg": "s4",
+      "world": "porch_door",
+      "skyMood": "night",
+      "camStart": [-1.6, 2.8, 8.8],
+      "camEnd": [1.2, 2.7, 8.2],
+      "lookStart": [0, 2.6, -1.6],
+      "lookEnd": [0, 2.6, -1.8],
+      "fov": 56,
+      "actors": {
+        "leo": { "pos": [-0.5, 0.0, 1.4], "rotY": 0.25, "pose": "shock", "expression": "scared" },
+        "mom": { "pos": [-2.0, 0.0, 0.8], "rotY": 0.45, "pose": "idle", "expression": "scared" },
+        "kid": { "pos": [1.7, 0.0, 1.0], "rotY": -0.45, "pose": "slump", "expression": "scared" },
+        "neighbor": { "pos": [0.7, 0.30, -0.9], "rotY": -0.25, "pose": "look_up", "expression": "scared" }
+      },
+      "props": [
+        { "type": "door_timer", "pos": [0.0, 4.45, -2.55], "text": "00:05", "color": "#FF3B30", "pulse": true }
+      ]
+    },
+    {
+      "id": "sc5_countdown",
+      "seg": "s5",
+      "world": "porch_door",
+      "skyMood": "horror",
+      "camStart": [0.0, 4.0, 3.4],
+      "camEnd": [0.0, 4.3, 1.8],
+      "lookStart": [0, 4.3, -2.6],
+      "lookEnd": [0, 4.4, -2.6],
+      "shake": 0.04,
+      "vignette": 0.48,
+      "speedLines": 0.40,
+      "props": [
+        { "type": "door_timer", "pos": [0.0, 4.45, -2.55], "countdownFrom": 5, "countdownTo": 0, "color": "#FF3B30", "pulse": true }
+      ]
+    },
+    {
+      "id": "sc6_door_opens",
+      "seg": "s6",
+      "world": "porch_door",
+      "skyMood": "horror",
+      "doorOpen": 0.0,
+      "doorOpenEnd": 0.92,
+      "camStart": [0.0, 2.3, 6.4],
+      "camEnd": [0.0, 2.2, 4.6],
+      "lookStart": [0, 2.3, -2.8],
+      "lookEnd": [0, 2.4, -3.0],
+      "fov": 50,
+      "vignette": 0.50,
+      "actors": {
+        "leo": { "pos": [-1.8, 0.0, 1.2], "rotY": 0.45, "pose": "idle", "expression": "scared" }
+      },
+      "props": [
+        { "type": "door_timer", "pos": [0.0, 4.45, -2.55], "text": "00:00", "color": "#FF3B30", "pulse": true }
+      ]
+    },
+    {
+      "id": "sc7_walk_away",
+      "seg": "s7",
+      "world": "town_street",
+      "skyMood": "golden",
+      "camStart": [0.0, 2.4, 6.6],
+      "camEnd": [0.0, 2.2, 4.8],
+      "lookStart": [0, 2.1, 0.0],
+      "lookEnd": [0, 2.2, 0.0],
+      "fov": 52,
+      "actors": {
+        "leo": { "pos": [0.0, 0.0, 0.8], "rotY": 0.12, "pose": "look_back", "expression": "determined" },
+        "mom": { "pos": [-2.2, 0.0, -3.5], "posEnd": [-3.0, 0.0, -6.5], "rotY": 3.0, "pose": "walk", "expression": "happy" },
+        "kid": { "pos": [2.2, 0.0, -3.0], "posEnd": [3.0, 0.0, -6.0], "rotY": -3.0, "pose": "walk", "expression": "laugh" }
+      }
+    },
+    {
+      "id": "sc8_counting_up",
+      "seg": "s8",
+      "type": "title_card",
+      "title": "THEY WERE\nCOUNTING UP.",
+      "subtitle": "LOOK AT YOUR OWN DOOR.",
+      "accent": "#FF3B30",
+      "glitch": 0.35,
+      "flashOnEnter": true,
+      "flashColor": "#FF3B30"
+    },
+    {
+      "id": "sc9_locked_outside",
+      "seg": "s9",
+      "world": "porch_door",
+      "skyMood": "horror",
+      "doorOpen": 0.16,
+      "doorOpenEnd": 0.0,
+      "camStart": [0.6, 2.4, 6.8],
+      "camEnd": [0.1, 2.5, 5.2],
+      "lookStart": [0, 2.8, -2.2],
+      "lookEnd": [0, 3.0, -2.5],
+      "fov": 50,
+      "rollStart": 0.0,
+      "rollEnd": -0.05,
+      "shake": 0.04,
+      "glitch": 0.22,
+      "vignette": 0.54,
+      "actors": {
+        "leo": { "pos": [-1.3, 0.0, 1.3], "rotY": 0.40, "pose": "shock", "expression": "scared" },
+        "shadow": { "pos": [0.0, 0.05, -2.4], "rotY": 0.0, "pose": "idle", "expression": "creepy" }
+      },
+      "props": [
+        { "type": "door_timer", "pos": [0.0, 4.65, -2.55], "countdownFrom": 5, "countdownTo": 0, "color": "#FF3B30", "pulse": true }
+      ]
+    }
+  ]
+}

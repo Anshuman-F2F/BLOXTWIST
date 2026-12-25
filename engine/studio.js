@@ -1,7 +1,15 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { createBlockCharacter, createEntityFigure } from './characters.js';
 import { createWorld } from './worlds.js';
-import { drawCaptions, drawPostEffects, drawTitleCard, drawOutroCard } from './captions.js';
+import { createProp } from './props.js';
+import {
+  drawCaptions,
+  drawBadge,
+  drawPostEffects,
+  drawTitleCard,
+  drawOutroCard,
+  drawWatermark,
+} from './captions.js';
 
 const W = 1080;
 const H = 1920;
@@ -11,7 +19,6 @@ outCanvas.width = W;
 outCanvas.height = H;
 const ctx = outCanvas.getContext('2d');
 
-// Dedicated WebGL offscreen canvas composited cleanly onto #c
 const glCanvas = document.createElement('canvas');
 glCanvas.width = W;
 glCanvas.height = H;
@@ -27,13 +34,17 @@ renderer.setPixelRatio(1);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.06;
+renderer.toneMappingExposure = 1.08;
 
-const camera = new THREE.PerspectiveCamera(44, W / H, 0.1, 160);
+const camera = new THREE.PerspectiveCamera(44, W / H, 0.1, 180);
 
 function easeInOut(x) {
   const c = Math.max(0, Math.min(1, x));
   return c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2;
+}
+
+function lerpNum(a, b, k) {
+  return a + (b - a) * k;
 }
 
 function lerpVec(a, b, k) {
@@ -49,6 +60,7 @@ async function loadFonts() {
     ['Poppins-Black', 'fonts/Poppins-Black.ttf'],
     ['Poppins-ExtraBold', 'fonts/Poppins-ExtraBold.ttf'],
     ['Montserrat', 'fonts/Montserrat.ttf'],
+    ['Bangers', 'fonts/Bangers.ttf'],
   ];
   for (const [family, url] of defs) {
     try {
@@ -71,22 +83,69 @@ async function fetchJsonOptional(url) {
   }
 }
 
+function resolveScenes(episode, timeline) {
+  const raw = episode.scenes || [];
+  if (!timeline || !timeline.segments) return raw;
+  const segMap = new Map(timeline.segments.map((s) => [s.id, s]));
+
+  // If scenes use `seg` references or `autoDuration`, resolve cleanly in order
+  let cursor = 0;
+  return raw.map((sc) => {
+    const copy = { ...sc };
+    if (copy.seg && segMap.has(copy.seg)) {
+      const s = segMap.get(copy.seg);
+      copy.start = copy.startOffset !== undefined ? s.start + copy.startOffset : s.start;
+      copy.end = copy.endOffset !== undefined ? s.end + copy.endOffset : s.end;
+      cursor = copy.end;
+    } else if (copy.start === undefined) {
+      copy.start = cursor;
+      copy.end = cursor + (copy.dur || 2.5);
+      cursor = copy.end;
+    }
+    return copy;
+  });
+}
+
 async function init() {
   await loadFonts();
   const params = new URLSearchParams(window.location.search);
-  const epPath = params.get('episode') || 'episodes/last_voicemail.json';
+  const epPath = params.get('episode') || 'episodes/door_countdown.json';
+  const brandOverride = params.get('brand') || '';
+
   const epRes = await fetch(epPath);
   if (!epRes.ok) throw new Error(`Failed to load episode: ${epPath}`);
   const episode = await epRes.json();
 
+  if (brandOverride) {
+    episode.brand = brandOverride;
+    episode.watermark = `@${brandOverride.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+  }
+
   const captions = (await fetchJsonOptional(params.get('captions') || 'audio/caption_chunks.json')) || [];
-  const duration = episode.duration || 60.0;
+  const timeline = await fetchJsonOptional('audio/timeline.json');
+  const scenes = resolveScenes(episode, timeline);
+
+  // Fill any tiny gaps between consecutive scenes to prevent blank flashes
+  for (let i = 0; i < scenes.length - 1; i++) {
+    if (scenes[i].end < scenes[i + 1].start) {
+      scenes[i].end = scenes[i + 1].start;
+    }
+  }
+
+  const lastSceneEnd = scenes.length ? scenes[scenes.length - 1].end : 40.0;
+  const duration = Number(timeline?.duration || episode.duration || lastSceneEnd);
+  if (scenes.length && scenes[scenes.length - 1].end < duration) {
+    scenes[scenes.length - 1].end = duration;
+  }
+
   window.EPISODE_DURATION = duration;
   window.EPISODE = episode;
+  window.COVER_TIME = episode.coverTime ?? (scenes.length ? (scenes[0].start + scenes[0].end) * 0.5 : 1.0);
 
-  // Build world cache lazily per preset referenced in scenes
+  // Build world cache + per-scene prop caches lazily
   const worldCache = new Map();
   const worldActors = new Map();
+  const scenePropCache = new Map();
 
   function getWorldAndActors(preset) {
     if (!worldCache.has(preset)) {
@@ -104,8 +163,40 @@ async function init() {
     return { world: worldCache.get(preset), actors: worldActors.get(preset) };
   }
 
+  function getSceneProps(sc, world) {
+    const key = sc.id || `${sc.start}_${sc.end}`;
+    if (!scenePropCache.has(key)) {
+      const list = [];
+      for (const spec of (sc.props || [])) {
+        const prop = createProp(spec);
+        if (!prop) continue;
+        prop.obj.visible = false;
+        world.scene.add(prop.obj);
+        list.push({ prop, spec });
+      }
+      scenePropCache.set(key, list);
+    }
+    return scenePropCache.get(key);
+  }
+
+  function hideAllProps(exceptKey) {
+    for (const [key, list] of scenePropCache.entries()) {
+      const show = key === exceptKey;
+      for (const item of list) {
+        if (!show) item.prop.obj.visible = false;
+      }
+    }
+  }
+
+  function findActiveWord(t) {
+    for (let i = 0; i < captions.length; i++) {
+      const ch = captions[i];
+      if (t >= ch.start && t <= ch.end) return ch;
+    }
+    return null;
+  }
+
   function findScene(t) {
-    const scenes = episode.scenes || [];
     for (let i = 0; i < scenes.length; i++) {
       const sc = scenes[i];
       if (t >= sc.start && t < sc.end) return sc;
@@ -113,38 +204,56 @@ async function init() {
     return scenes[scenes.length - 1];
   }
 
-  // Provide helpful preview timestamps centered in each scene
-  window.SCENE_TIMES = (episode.scenes || []).map((sc, i) => [
+  window.SCENE_TIMES = scenes.map((sc, i) => [
     sc.id || `scene_${i + 1}`,
-    Number(((sc.start + sc.end) * 0.52).toFixed(2)),
+    Number((sc.start + (sc.end - sc.start) * 0.52).toFixed(2)),
   ]);
 
   window.renderFrame = function (t) {
     const sc = findScene(t);
     if (!sc) return;
 
+    const scKey = sc.id || `${sc.start}_${sc.end}`;
     const localDur = Math.max(0.001, sc.end - sc.start);
-    const k = easeInOut((t - sc.start) / localDur);
+    const linearK = Math.max(0, Math.min(1, (t - sc.start) / localDur));
+    const k = easeInOut(linearK);
+    const activeChunk = findActiveWord(t);
+    const isSpeaking = Boolean(activeChunk);
 
     if (sc.type === 'title_card') {
       drawTitleCard(ctx, W, H, sc.title || '', sc.subtitle || '', sc.accent || '#FFE600');
-      drawPostEffects(ctx, W, H, t, { vignette: 0.45, glitch: sc.glitch || 0, fade: sc.fade || 0 });
+      drawPostEffects(ctx, W, H, t, {
+        vignette: 0.42,
+        glitch: sc.glitch || 0,
+        flash: sc.flashOnEnter && t - sc.start < 0.14 ? (1 - (t - sc.start) / 0.14) * 0.85 : 0,
+        flashColor: sc.flashColor || '#FFFFFF',
+        fade: sc.fade || 0,
+      });
+      drawWatermark(ctx, W, H, episode.watermark);
       drawCaptions(ctx, W, H, t, captions, episode.captionStyle);
       return;
     }
 
     if (sc.type === 'outro') {
-      drawOutroCard(ctx, W, H, t, episode.brand || 'ROBLOXDUDE', sc.tagline || 'SUBSCRIBE FOR MORE STORIES');
-      drawCaptions(ctx, W, H, t, captions, episode.captionStyle);
+      drawOutroCard(ctx, W, H, t, episode.brand || 'BLOCKTOWN TALES', sc.tagline || 'SUBSCRIBE FOR MORE STORIES');
+      drawCaptions(ctx, W, H, t, captions, { ...(episode.captionStyle || {}), y: H * 0.84, fontSize: 78 });
       return;
     }
 
-    const { world, actors } = getWorldAndActors(sc.world || 'warm_room');
+    const { world, actors } = getWorldAndActors(sc.world || 'town_street');
+    hideAllProps(scKey);
 
-    // Update world particles / ambient animations
-    world.update(t);
+    const doorOpen = sc.doorOpen !== undefined
+      ? lerpNum(sc.doorOpen, sc.doorOpenEnd ?? sc.doorOpen, k)
+      : 0;
+    world.update(t, {
+      skyMood: sc.skyMood,
+      weather: sc.weather,
+      doorOpen,
+    });
 
-    // Hide all actors, then enable & pose those in this scene
+    // Update actors
+    const actorPositions = new Map();
     for (const actor of actors.values()) actor.group.visible = false;
     for (const [id, spec] of Object.entries(sc.actors || {})) {
       const actor = actors.get(id);
@@ -154,66 +263,122 @@ async function init() {
       const p1 = spec.posEnd || p0;
       const pos = lerpVec(p0, p1, k);
       actor.group.position.set(pos[0], pos[1], pos[2]);
+      actorPositions.set(id, pos);
 
       const rotY0 = spec.rotY ?? 0;
       const rotY1 = spec.rotYEnd ?? rotY0;
-      actor.group.rotation.y = rotY0 + (rotY1 - rotY0) * k;
+      actor.group.rotation.y = lerpNum(rotY0, rotY1, k);
+
+      const sc0 = spec.scale ?? actor.baseScale ?? 1.0;
+      const sc1 = spec.scaleEnd ?? sc0;
+      const hs0 = spec.headScale ?? 1.0;
+      const hs1 = spec.headScaleEnd ?? hs0;
 
       actor.update(t, {
         pose: spec.pose || 'idle',
         expression: spec.expression || 'neutral',
+        scale: lerpNum(sc0, sc1, k),
+        headScale: lerpNum(hs0, hs1, k),
+        talking: spec.talking !== undefined ? spec.talking : (spec.isSpeaker && isSpeaking),
+        shirt: spec.shirt,
+        shirtStyle: spec.shirtStyle,
+        shirtAccent: spec.shirtAccent,
+        pants: spec.pants,
+        hair: spec.hair,
+        hairStyle: spec.hairStyle,
+        hatColor: spec.hatColor,
+        shoes: spec.shoes,
+        jerseyNumber: spec.jerseyNumber,
       });
     }
 
-    // Keyframed camera + subtle cinematic breathing/shake
-    const cam0 = sc.camStart || [0, 2.2, 6.5];
+    // Update per-scene floating props & world props
+    const propItems = getSceneProps(sc, world);
+    for (const { prop, spec } of propItems) {
+      const vf = spec.visibleFrom ?? 0;
+      const vt = spec.visibleTo ?? localDur;
+      const relT = t - sc.start;
+      const visible = relT >= vf && relT <= vt;
+      prop.obj.visible = visible;
+      if (!visible) continue;
+
+      if (spec.type !== 'rope' && spec.type !== 'red_string') {
+        const basePos = spec.attachTo && actorPositions.has(spec.attachTo)
+          ? actorPositions.get(spec.attachTo)
+          : [0, 0, 0];
+        const o0 = spec.pos || [0, 0, 0];
+        const o1 = spec.posEnd || o0;
+        const off = lerpVec(o0, o1, k);
+        const bobY = spec.bob ? Math.sin(t * (spec.bobSpeed || 2.8)) * spec.bob : 0;
+        prop.obj.position.set(basePos[0] + off[0], basePos[1] + off[1] + bobY, basePos[2] + off[2]);
+
+        if (spec.rotY !== undefined) prop.obj.rotation.y = spec.rotY;
+        if (spec.spin) prop.obj.rotation.y = t * spec.spin;
+        if (spec.scale !== undefined || spec.scaleEnd !== undefined) {
+          const s0 = spec.scale ?? 1.0;
+          const s1 = spec.scaleEnd ?? s0;
+          prop.obj.scale.setScalar(lerpNum(s0, s1, k));
+        }
+      }
+      prop.update?.(t, linearK);
+    }
+
+    // Keyframed camera + FOV punch + Dutch angle roll + decaying shake
+    const cam0 = sc.camStart || [0, 2.3, 6.4];
     const cam1 = sc.camEnd || cam0;
-    const look0 = sc.lookStart || [0, 1.8, 0];
+    const look0 = sc.lookStart || [0, 1.9, 0];
     const look1 = sc.lookEnd || look0;
     const camPos = lerpVec(cam0, cam1, k);
     const lookAt = lerpVec(look0, look1, k);
 
-    const shake = sc.shake || 0;
-    const sx = shake ? Math.sin(t * 37.0) * shake : 0;
-    const sy = shake ? Math.cos(t * 43.0) * shake * 0.7 : 0;
-    camera.fov = sc.fov || 44;
+    const shakeBase = sc.shake || 0;
+    const shakeDecay = sc.shakeDecay ? Math.max(0, 1 - linearK) : 1;
+    const shake = shakeBase * shakeDecay;
+    const sx = shake ? Math.sin(t * 41.0) * shake : 0;
+    const sy = shake ? Math.cos(t * 47.0) * shake * 0.72 : 0;
+
+    const fov0 = sc.fovStart ?? sc.fov ?? 44;
+    const fov1 = sc.fovEnd ?? fov0;
+    camera.fov = lerpNum(fov0, fov1, k);
     camera.updateProjectionMatrix();
     camera.position.set(camPos[0] + sx, camPos[1] + sy, camPos[2]);
     camera.lookAt(lookAt[0], lookAt[1], lookAt[2]);
 
-    renderer.render(world.scene, camera);
+    const roll0 = sc.rollStart ?? sc.roll ?? 0;
+    const roll1 = sc.rollEnd ?? roll0;
+    const roll = lerpNum(roll0, roll1, k);
+    if (roll !== 0) camera.rotation.z += roll;
 
-    // Composite WebGL frame onto master 2D canvas
+    renderer.render(world.scene, camera);
     ctx.drawImage(glCanvas, 0, 0, W, H);
 
-    // Scene transition fades (subtle micro fade-in/out if configured)
+    // Transitions & FX
     let fade = 0;
     if (sc.fadeIn && t - sc.start < sc.fadeIn) fade = 1 - (t - sc.start) / sc.fadeIn;
     if (sc.fadeOut && sc.end - t < sc.fadeOut) fade = Math.max(fade, 1 - (sc.end - t) / sc.fadeOut);
 
+    let flash = 0;
+    if (sc.flashOnEnter && t - sc.start < 0.16) {
+      flash = (1 - (t - sc.start) / 0.16) * (sc.flashStrength ?? 0.85);
+    }
+
     drawPostEffects(ctx, W, H, t, {
-      vignette: sc.vignette ?? 0.34,
+      vignette: sc.vignette ?? 0.30,
       glitch: sc.glitch || 0,
+      speedLines: sc.speedLines || 0,
+      flash,
+      flashColor: sc.flashColor || '#FFFFFF',
       fade,
     });
 
-    // Optional top-left dramatic scene stamp (e.g., "10 SECONDS LEFT")
     if (sc.badge) {
-      ctx.save();
-      ctx.font = '900 42px "Poppins-Black", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = sc.badgeColor || '#FFE600';
-      ctx.strokeStyle = '#000000';
-      ctx.lineWidth = 10;
-      ctx.strokeText(sc.badge, W / 2, 160);
-      ctx.fillText(sc.badge, W / 2, 160);
-      ctx.restore();
+      drawBadge(ctx, W, sc.badge, { color: sc.badgeColor || '#FFE600', y: sc.badgeY ?? 172 });
     }
 
+    drawWatermark(ctx, W, H, episode.watermark);
     drawCaptions(ctx, W, H, t, captions, episode.captionStyle);
   };
 
-  // Pre-render t = 0 so initial load is never blank
   window.renderFrame(0.0);
   window.READY = true;
 }

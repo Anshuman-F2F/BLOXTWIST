@@ -1,10 +1,13 @@
 """
-Parallel headless Chromium (Three.js WebGL via SwiftShader) + FFmpeg video renderer
-for ROBLOXDUDE Shorts.
+ROBLOXDUDE v2 Parallel Headless Chromium (Three.js WebGL) + FFmpeg Renderer
+Also auto-exports:
+  - output/cover.jpg    (high-contrast vertical thumbnail frame for YouTube Shorts)
+  - output/metadata.txt (copy-paste Title, Description, Tags, Pinned Comment)
+  - preview_frames/contact_sheet.jpg
 
 Usage:
-  python3 render_video.py --episode episodes/last_voicemail.json --preview
-  python3 render_video.py --episode episodes/last_voicemail.json --full --workers 3
+  python3 render_video.py --episode episodes/door_countdown.json --preview
+  python3 render_video.py --episode episodes/door_countdown.json --full --fps 30 --workers 3 --brand "BlockTown Tales"
 """
 import argparse
 import base64
@@ -49,21 +52,68 @@ def start_server():
     return httpd, port
 
 
-def studio_url(port: int, episode_rel: str) -> str:
-    q = urllib.parse.urlencode({"episode": episode_rel})
-    return f"http://127.0.0.1:{port}/studio.html?{q}"
+def studio_url(port: int, episode_rel: str, brand: str = "") -> str:
+    params = {"episode": episode_rel}
+    if brand:
+        params["brand"] = brand
+    return f"http://127.0.0.1:{port}/studio.html?{urllib.parse.urlencode(params)}"
 
 
-def render_preview(port: int, episode_rel: str):
+def write_metadata(ep: dict, brand: str = ""):
+    out_dir = os.path.join(ROOT, "output")
+    os.makedirs(out_dir, exist_ok=True)
+    meta = ep.get("youtube", {})
+    title = meta.get("title", ep.get("title", "New Story"))
+    desc = meta.get(
+        "description",
+        f"In this town, every story has one strange rule.\n\nSubscribe to {brand or ep.get('brand', 'BlockTown Tales')} for the next twist!\n\n#roblox #shorts #animation",
+    )
+    tags = ", ".join(meta.get("tags", ["roblox", "roblox animation", "in this town", "roblox stories", "shorts"]))
+    pinned = meta.get("pinnedComment", "Would YOU break this rule? Comment below! 👇")
+
+    txt = (
+        f"=== TITLE ===\n{title}\n\n"
+        f"=== DESCRIPTION ===\n{desc}\n\n"
+        f"=== TAGS ===\n{tags}\n\n"
+        f"=== PINNED COMMENT ===\n{pinned}\n\n"
+        f"=== UPLOAD SETTINGS ===\n"
+        f"Made for kids: NO\n"
+        f"Category: Entertainment\n"
+        f"Language: English\n"
+        f"Shorts remixing: Allow video and audio remixing\n"
+        f"Subtitles: Upload audio/subtitles.srt\n"
+    )
+    path = os.path.join(out_dir, "metadata.txt")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(txt)
+    print(f"Saved YouTube upload metadata -> {path}")
+
+
+def get_resolved_duration(ep: dict) -> float:
+    tl_path = os.path.join(ROOT, "audio", "timeline.json")
+    if os.path.exists(tl_path):
+        with open(tl_path, "r", encoding="utf-8") as tf:
+            tl = json.load(tf)
+        if tl.get("episode") == ep.get("id"):
+            return float(tl.get("duration", ep.get("duration", 45.0)))
+    return float(ep.get("duration", 45.0))
+
+
+def render_preview(port: int, episode_rel: str, brand: str = ""):
     out_dir = os.path.join(ROOT, "preview_frames")
     os.makedirs(out_dir, exist_ok=True)
+
+    with open(os.path.join(ROOT, episode_rel), "r", encoding="utf-8") as f:
+        ep = json.load(f)
+    write_metadata(ep, brand)
 
     with sync_playwright() as p:
         browser = p.chromium.launch(args=CHROMIUM_ARGS)
         page = browser.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=1)
         page.on("pageerror", lambda e: print("PAGE ERROR:", e, flush=True))
-        page.goto(studio_url(port, episode_rel))
-        page.wait_for_function("window.READY === true || Boolean(window.INIT_ERROR)", timeout=45000)
+        page.on("console", lambda m: print(f"CONSOLE[{m.type}]: {m.text}", flush=True) if m.type == "error" else None)
+        page.goto(studio_url(port, episode_rel, brand))
+        page.wait_for_function("window.READY === true || Boolean(window.INIT_ERROR)", timeout=60000)
         init_err = page.evaluate("window.INIT_ERROR || null")
         if init_err:
             raise RuntimeError(f"Studio init error: {init_err}")
@@ -79,6 +129,15 @@ def render_preview(port: int, episode_rel: str):
             with open(fp, "wb") as f:
                 f.write(raw)
             imgs.append((label, t, Image.open(fp)))
+
+        cover_t = page.evaluate("window.COVER_TIME ?? 1.0")
+        cover_url = page.evaluate(
+            f"(() => {{ window.renderFrame({cover_t}); return document.getElementById('c').toDataURL('image/jpeg', 0.94); }})()"
+        )
+        os.makedirs(os.path.join(ROOT, "output"), exist_ok=True)
+        cover_path = os.path.join(ROOT, "output", "cover.jpg")
+        with open(cover_path, "wb") as cf:
+            cf.write(base64.b64decode(cover_url.split(",", 1)[1]))
         browser.close()
 
     if not imgs:
@@ -95,10 +154,11 @@ def render_preview(port: int, episode_rel: str):
     sheet_path = os.path.join(out_dir, "contact_sheet.jpg")
     sheet.save(sheet_path, quality=92)
     print(f"Saved {len(imgs)} preview frames + contact sheet -> {sheet_path}")
+    print(f"Saved cover frame -> {cover_path}")
 
 
 def render_chunk(args):
-    worker_id, start_frame, end_frame, fps, port, episode_rel, seg_path = args
+    worker_id, start_frame, end_frame, fps, port, episode_rel, seg_path, brand = args
     t0 = time.time()
     ffmpeg_cmd = [
         "ffmpeg", "-y", "-loglevel", "error",
@@ -113,8 +173,9 @@ def render_chunk(args):
         with sync_playwright() as p:
             browser = p.chromium.launch(args=CHROMIUM_ARGS)
             page = browser.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=1)
-            page.goto(studio_url(port, episode_rel))
-            page.wait_for_function("window.READY === true || Boolean(window.INIT_ERROR)", timeout=45000)
+            page.on("pageerror", lambda e: print(f"[W{worker_id}] PAGE ERROR:", e, flush=True))
+            page.goto(studio_url(port, episode_rel, brand))
+            page.wait_for_function("window.READY === true || Boolean(window.INIT_ERROR)", timeout=60000)
             init_err = page.evaluate("window.INIT_ERROR || null")
             if init_err:
                 raise RuntimeError(f"Studio init error: {init_err}")
@@ -138,16 +199,20 @@ def render_chunk(args):
     return seg_path
 
 
-def render_full(port: int, episode_rel: str, fps: int, n_workers: int):
-    with open(os.path.join(ROOT, episode_rel), "r") as f:
+def render_full(port: int, episode_rel: str, fps: int, n_workers: int, brand: str = ""):
+    with open(os.path.join(ROOT, episode_rel), "r", encoding="utf-8") as f:
         ep = json.load(f)
-    dur = float(ep.get("duration", 60.0))
-    out_mp4 = os.path.join(ROOT, ep.get("output", f"output/{ep.get('id', 'video')}.mp4"))
+    write_metadata(ep, brand)
+    dur = get_resolved_duration(ep)
+    out_mp4 = os.path.join(ROOT, ep.get("output", f"output/ROBLOXDUDE_{ep.get('id', 'video')}.mp4"))
     total_frames = int(round(dur * fps))
 
     seg_dir = os.path.join(ROOT, "segments")
     os.makedirs(seg_dir, exist_ok=True)
     os.makedirs(os.path.dirname(out_mp4), exist_ok=True)
+
+    # Also grab cover frame + contact sheet first
+    render_preview(port, episode_rel, brand)
 
     n_workers = max(1, min(n_workers, total_frames))
     per = total_frames // n_workers
@@ -156,14 +221,17 @@ def render_full(port: int, episode_rel: str, fps: int, n_workers: int):
         sf = w * per
         ef = total_frames if w == n_workers - 1 else (w + 1) * per
         sp = os.path.join(seg_dir, f"seg_{w}.mp4")
-        tasks.append((w, sf, ef, fps, port, episode_rel, sp))
+        tasks.append((w, sf, ef, fps, port, episode_rel, sp, brand))
 
     t0 = time.time()
-    with multiprocessing.Pool(n_workers) as pool:
-        segs = pool.map(render_chunk, tasks)
+    if n_workers == 1:
+        segs = [render_chunk(tasks[0])]
+    else:
+        with multiprocessing.Pool(n_workers) as pool:
+            segs = pool.map(render_chunk, tasks)
 
     concat_txt = os.path.join(seg_dir, "concat.txt")
-    with open(concat_txt, "w") as f:
+    with open(concat_txt, "w", encoding="utf-8") as f:
         for s in segs:
             f.write(f"file '{s}'\n")
 
@@ -190,24 +258,25 @@ def render_full(port: int, episode_rel: str, fps: int, n_workers: int):
         ]
 
     subprocess.run(cmd, check=True)
-    print(f"FINAL VIDEO READY in {time.time() - t0:.1f}s -> {out_mp4}")
+    print(f"FINAL VIDEO READY in {time.time() - t0:.1f}s ({dur:.2f}s @ {fps}fps) -> {out_mp4}")
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--episode", default="episodes/last_voicemail.json")
+    p.add_argument("--episode", default="episodes/door_countdown.json")
     p.add_argument("--preview", action="store_true")
     p.add_argument("--full", action="store_true")
     p.add_argument("--fps", type=int, default=30)
-    p.add_argument("--workers", type=int, default=3)
+    p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--brand", default="")
     args = p.parse_args()
 
     httpd, port = start_server()
     try:
         if args.full:
-            render_full(port, args.episode, args.fps, args.workers)
+            render_full(port, args.episode, args.fps, args.workers, args.brand)
         else:
-            render_preview(port, args.episode)
+            render_preview(port, args.episode, args.brand)
     finally:
         httpd.shutdown()
 

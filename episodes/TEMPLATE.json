@@ -1,32 +1,40 @@
 {
   "id": "my_new_story",
-  "title": "Your Story Title Here",
-  "brand": "ROBLOXDUDE",
-  "duration": 120.0,
+  "title": "In this town, every lie floats away 🎈",
+  "brand": "BlockTown Tales",
+  "watermark": "@blocktowntales",
+  "autoTiming": true,
+  "beatGap": 0.10,
+  "leadIn": 0.12,
+  "tailPad": 0.25,
   "voice": "en-US-AndrewNeural",
-  "output": "output/ROBLOXDUDE_My_New_Story.mp4",
-  "captionStyle": {
-    "y": 1380,
-    "fontSize": 92
+  "output": "output/BlockTownTales_My_New_Story.mp4",
+  "coverTime": 1.8,
+  "youtube": {
+    "title": "In this town, every lie floats away 🎈",
+    "description": "In this town, every story has one strange rule.\n\nSubscribe to BlockTown Tales for the next twist!\n\n#roblox #shorts #animation #inthistown",
+    "tags": ["roblox", "roblox animation", "in this town", "roblox stories", "shorts"],
+    "pinnedComment": "Would you survive in this town? 👇"
   },
-  "silenceWindows": [],
+  "captionStyle": {
+    "y": 1350,
+    "fontSize": 100,
+    "maxWords": 2
+  },
+  "silenceSegs": [],
   "musicCues": [
-    { "start": 0.0, "end": 40.0, "mood": "warm_ambient" },
-    { "start": 40.0, "end": 85.0, "mood": "emotional_piano" },
-    { "start": 85.0, "end": 114.0, "mood": "mystery_drone" },
-    { "start": 114.0, "end": 120.0, "mood": "outro_sting" }
+    { "startSeg": "s1", "endSeg": "s1", "mood": "mystery_drone" },
+    { "startSeg": "s2", "endSeg": "s2", "mood": "horror_tension" }
   ],
   "sfxCues": [
-    { "time": 0.1, "type": "chime", "gain": 0.45 },
-    { "time": 40.0, "type": "whoosh", "gain": 0.40 },
-    { "time": 85.0, "type": "heartbeat", "gain": 0.60 },
-    { "time": 114.5, "type": "bell", "gain": 0.60 }
+    { "atSeg": "s1", "type": "chime", "gain": 0.45 },
+    { "atSeg": "s2", "type": "vine_boom", "gain": 0.85 }
   ],
   "characters": {
     "hero": {
       "skin": "#F1C6A5",
       "shirt": "#3C7DD9",
-      "jacketStripe": "#2455A4",
+      "shirtStyle": "hoodie",
       "pants": "#252B3B",
       "hair": "#241D1A",
       "hairStyle": "messy",
@@ -35,35 +43,34 @@
     }
   },
   "narration": [
-    {
-      "id": "s1",
-      "text": "Replace this with your opening hook. Keep the first three seconds punchy and mysterious.",
-      "rate": "+10%",
-      "pitch": "+0Hz",
-      "start": 0.25,
-      "maxEnd": 10.0
-    }
+    { "id": "s1", "text": "In this town, replace this line with one weird visual rule.", "rate": "+14%" },
+    { "id": "s2", "text": "And end with a sharp twist that makes viewers replay.", "rate": "+10%", "pitch": "-2Hz" }
   ],
   "scenes": [
     {
       "id": "s1_open",
-      "start": 0.0,
-      "end": 114.0,
-      "world": "marble_mountains",
-      "camStart": [0, 3.0, 9.0],
-      "camEnd": [0, 2.2, 5.5],
-      "lookStart": [0, 1.8, -4.0],
-      "lookEnd": [0, 1.8, 0.0],
+      "seg": "s1",
+      "world": "town_street",
+      "skyMood": "day",
+      "camStart": [0, 2.5, 7.0],
+      "camEnd": [0, 2.2, 4.8],
+      "lookStart": [0, 2.0, 0.0],
+      "lookEnd": [0, 2.1, 0.0],
+      "badge": "RULE #1",
       "actors": {
         "hero": { "pos": [0, 0, 0], "rotY": 0.0, "pose": "idle", "expression": "neutral" }
-      }
+      },
+      "props": [
+        { "type": "balloon", "attachTo": "hero", "pos": [0.8, 2.2, 0.0], "color": "#FF3D57", "scale": 0.9, "scaleEnd": 1.6 }
+      ]
     },
     {
-      "id": "s2_outro",
-      "type": "outro",
-      "start": 114.0,
-      "end": 120.0,
-      "tagline": "SUBSCRIBE FOR MORE STORIES"
+      "id": "s2_twist",
+      "seg": "s2",
+      "type": "title_card",
+      "title": "PLOT\nTWIST.",
+      "subtitle": "SUBSCRIBE FOR MORE.",
+      "accent": "#FFE600"
     }
   ]
 }

@@ -1,12 +1,15 @@
 """
-Data-driven stereo procedural music & synchronized SFX generator (48kHz WAV)
-for ROBLOXDUDE Shorts. Reads duration, musicCues, and sfxCues from any episode JSON.
+ROBLOXDUDE v2 Procedural Stereo Music & Synchronized SFX Generator (48kHz WAV)
+Supports auto-alignment via `atSeg` (reads audio/timeline.json) AND manual `time` / `start` / `end`.
 
-Supported music moods:
-  warm_ambient, emotional_piano, playful_pluck, mystery_drone, horror_tension, outro_sting
+Music moods (11):
+  warm_ambient, emotional_piano, playful_pluck, mystery_drone, horror_tension, outro_sting,
+  phonk_pulse, whimsical_town, sad_musicbox, epic_rise, chase_beat
 
-Supported SFX types:
-  chime, whoosh, phone_ring, heartbeat, clock_tick, riser, boom, glitch, click, bell
+SFX types (26+):
+  chime, whoosh, phone_ring, heartbeat, clock_tick, riser, boom, glitch, click, bell,
+  door_creak, door_slam, pop, cash, level_up, thunder, alarm, step, coin,
+  sneeze, bounce, ding, reverse_suck, camera_flash, earthquake, rain_ambience, vine_boom, gasp
 """
 import argparse
 import json
@@ -83,6 +86,18 @@ def synth_piano_note(midi, dur=1.6):
     return lowpass(sig * env, 2400)
 
 
+def synth_musicbox(midi, dur=1.1):
+    n = max(1, int(dur * SR))
+    t = np.arange(n, dtype=np.float32) / SR
+    f = midi_freq(midi)
+    sig = (
+        np.sin(2 * np.pi * f * t) * 0.58
+        + np.sin(2 * np.pi * 3.01 * f * t) * 0.26 * np.exp(-t * 5.0)
+        + np.sin(2 * np.pi * 5.03 * f * t) * 0.10 * np.exp(-t * 9.0)
+    )
+    return sig * np.minimum(1.0, t / 0.004) * np.exp(-t * 2.8)
+
+
 def synth_pluck(midi, dur=0.35):
     n = max(1, int(dur * SR))
     t = np.arange(n, dtype=np.float32) / SR
@@ -92,27 +107,39 @@ def synth_pluck(midi, dur=0.35):
     return lowpass(saw, 1900) * env * 0.45
 
 
+def synth_cowbell(midi, dur=0.20):
+    n = max(1, int(dur * SR))
+    t = np.arange(n, dtype=np.float32) / SR
+    f = midi_freq(midi)
+    sq1 = np.sign(np.sin(2 * np.pi * f * t))
+    sq2 = np.sign(np.sin(2 * np.pi * (f * 1.498) * t))
+    return bandpass((sq1 + sq2) * 0.35, 700, 3200) * np.exp(-t * 14.0)
+
+
+def synth_kick(dur=0.28):
+    n = max(1, int(dur * SR))
+    t = np.arange(n, dtype=np.float32) / SR
+    f = 135.0 * np.exp(-t * 18.0) + 42.0
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    return np.tanh(np.sin(phase) * np.exp(-t * 9.5) * 1.7) * 0.85
+
+
 def render_mood(buf, start, end, mood):
     dur = end - start
     if dur <= 0.1:
         return
     if mood == "warm_ambient":
         chords = [[53, 60, 64, 69], [50, 57, 62, 65], [48, 55, 60, 64], [46, 53, 58, 62]]
-        step = 3.0
-        idx = 0
-        t = start
+        step, idx, t = 3.0, 0, start
         while t < end:
             c = chords[idx % len(chords)]
-            d = min(step + 0.4, end - t)
-            add_stereo(buf, t, synth_pad_chord(c, d, 950), gain=0.46)
+            add_stereo(buf, t, synth_pad_chord(c, min(step + 0.4, end - t), 950), gain=0.46)
             add_stereo(buf, t + 0.2, synth_piano_note(c[2] + 12, 1.8), gain=0.16, pan=-0.25)
             t += step
             idx += 1
     elif mood == "emotional_piano":
         chords = [[57, 60, 64, 69], [53, 57, 60, 65], [48, 55, 60, 64], [55, 59, 62, 67]]
-        step = 2.8
-        idx = 0
-        t = start
+        step, idx, t = 2.8, 0, start
         while t < end:
             c = chords[idx % len(chords)]
             add_stereo(buf, t, synth_pad_chord(c, min(step + 0.4, end - t), 780), gain=0.35)
@@ -122,17 +149,60 @@ def render_mood(buf, start, end, mood):
                     add_stereo(buf, nt, synth_piano_note(m + 12, 1.7), gain=0.28, pan=(k - 1.5) * 0.22)
             t += step
             idx += 1
-    elif mood == "playful_pluck":
-        notes = [60, 64, 67, 72, 69, 67, 64, 62]
-        step = 0.26
-        idx = 0
-        t = start
+    elif mood == "sad_musicbox":
+        notes = [76, 72, 69, 72, 74, 69, 65, 69, 72, 67, 64, 67, 71, 67, 62, 67]
+        step, idx, t = 0.48, 0, start
+        while t < end:
+            add_stereo(buf, t, synth_musicbox(notes[idx % len(notes)], 1.2), gain=0.30, pan=np.sin(idx * 0.7) * 0.3)
+            if idx % 4 == 0:
+                root = notes[idx % len(notes)] - 24
+                add_stereo(buf, t, synth_pad_chord([root, root + 7], min(2.0, end - t), 620), gain=0.28)
+            t += step
+            idx += 1
+    elif mood in ("playful_pluck", "whimsical_town"):
+        notes = [60, 64, 67, 72, 69, 67, 64, 62] if mood == "playful_pluck" else [64, 67, 71, 74, 72, 69, 67, 71]
+        step, idx, t = 0.25, 0, start
         while t < end:
             add_stereo(buf, t, synth_pluck(notes[idx % len(notes)], 0.28), gain=0.34, pan=np.sin(idx) * 0.4)
             if idx % 8 == 0:
                 add_stereo(buf, t, synth_pad_chord([48, 55, 60], min(2.2, end - t), 1200), gain=0.24)
             t += step
             idx += 1
+    elif mood == "phonk_pulse":
+        # Royalty-free procedural phonk-inspired cowbell + 808 bounce (130 BPM)
+        beat = 60.0 / 130.0
+        mel = [74, 74, 77, 76, 74, 72, 74, 79]
+        idx, t = 0, start
+        while t < end:
+            add_stereo(buf, t, synth_kick(0.26), gain=0.58 if idx % 2 == 0 else 0.36)
+            if idx % 2 == 0:
+                add_stereo(buf, t, synth_cowbell(mel[(idx // 2) % len(mel)], 0.19), gain=0.30, pan=0.15)
+            add_stereo(buf, t + beat * 0.5, synth_cowbell(mel[idx % len(mel)], 0.15), gain=0.22, pan=-0.15)
+            if idx % 4 == 0:
+                sub_f = midi_freq(38 if (idx // 4) % 2 == 0 else 41)
+                n_sub = int(min(beat * 4, end - t) * SR)
+                ts = np.arange(n_sub, dtype=np.float32) / SR
+                add_stereo(buf, t, np.tanh(np.sin(2 * np.pi * sub_f * ts) * 1.9) * 0.30)
+            t += beat
+            idx += 1
+    elif mood == "chase_beat":
+        beat = 60.0 / 142.0
+        idx, t = 0, start
+        while t < end:
+            add_stereo(buf, t, synth_kick(0.20), gain=0.52)
+            add_stereo(buf, t + beat * 0.5, synth_pluck(45 + (idx % 4) * 3, 0.22), gain=0.34, pan=(idx % 2 - 0.5) * 0.5)
+            t += beat
+            idx += 1
+    elif mood == "epic_rise":
+        n = max(1, int(dur * SR))
+        t = np.arange(n, dtype=np.float32) / SR
+        swell = (t / max(0.1, dur)) ** 1.3
+        add_stereo(buf, start, synth_pad_chord([48, 55, 60, 64, 67], dur, 1800) * (0.4 + 0.6 * swell), gain=0.50)
+        beat = 0.5
+        cur = start
+        while cur < end:
+            add_stereo(buf, cur, synth_kick(0.22), gain=0.25 + 0.35 * ((cur - start) / max(0.1, dur)))
+            cur += beat
     elif mood == "mystery_drone":
         n = max(1, int(dur * SR))
         t = np.arange(n, dtype=np.float32) / SR
@@ -141,12 +211,12 @@ def render_mood(buf, start, end, mood):
             + np.sin(2 * np.pi * 58.3 * t) * 0.25
             + np.sin(2 * np.pi * 110.2 * t) * 0.16 * (0.6 + 0.4 * np.sin(2 * np.pi * 0.3 * t))
         )
-        env = np.minimum(1.0, t / 0.8) * np.minimum(1.0, (dur - t) / 0.5)
+        env = np.minimum(1.0, t / 0.6) * np.minimum(1.0, (dur - t) / 0.4)
         add_stereo(buf, start, lowpass(drone * env, 420), gain=0.58)
-        cur = start + 1.0
+        cur = start + 0.8
         while cur < end:
-            add_stereo(buf, cur, synth_piano_note(70 if int(cur) % 2 == 0 else 69, 1.9), gain=0.14, pan=0.35)
-            cur += 2.2
+            add_stereo(buf, cur, synth_piano_note(70 if int(cur) % 2 == 0 else 69, 1.8), gain=0.15, pan=0.35)
+            cur += 2.1
     elif mood == "horror_tension":
         n = max(1, int(dur * SR))
         t = np.arange(n, dtype=np.float32) / SR
@@ -157,21 +227,71 @@ def render_mood(buf, start, end, mood):
         add_stereo(buf, start, (sub + screech + noise) * env, gain=0.72)
     elif mood == "outro_sting":
         ch = [60, 64, 67, 72]
-        add_stereo(buf, start, synth_pad_chord(ch, min(dur, 4.5), 2200), gain=0.52)
+        add_stereo(buf, start, synth_pad_chord(ch, min(dur, 4.0), 2200), gain=0.52)
         for k, m in enumerate(ch):
-            add_stereo(buf, start + k * 0.09, synth_piano_note(m + 12, 1.6), gain=0.32, pan=(k - 1.5) * 0.25)
+            add_stereo(buf, start + k * 0.08, synth_piano_note(m + 12, 1.5), gain=0.32, pan=(k - 1.5) * 0.25)
 
 
 def make_sfx(sfx_type: str):
-    if sfx_type == "chime":
+    if sfx_type == "chime" or sfx_type == "ding":
         n = int(0.8 * SR)
         t = np.arange(n) / SR
         return (np.sin(2 * np.pi * 1046 * t) + 0.5 * np.sin(2 * np.pi * 1568 * t)) * np.exp(-t * 4.5) * 0.55
     if sfx_type == "whoosh":
+        n = int(0.40 * SR)
+        t = np.arange(n) / SR
+        env = np.sin(np.pi * t / 0.40) ** 2
+        return bandpass(rng.normal(0, 1, n), 350, 2900) * env * 0.78
+    if sfx_type == "pop":
+        n = int(0.14 * SR)
+        t = np.arange(n) / SR
+        f = 320.0 + 980.0 * np.exp(-t * 32.0)
+        return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 28.0) * 0.85
+    if sfx_type == "bounce":
+        n = int(0.32 * SR)
+        t = np.arange(n) / SR
+        f = 220.0 + 380.0 * np.sin(np.pi * t / 0.32)
+        return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 6.0) * 0.65
+    if sfx_type == "coin":
         n = int(0.45 * SR)
         t = np.arange(n) / SR
-        env = np.sin(np.pi * t / 0.45) ** 2
-        return bandpass(rng.normal(0, 1, n), 350, 2600) * env * 0.75
+        f = np.where(t < 0.09, 987.77, 1318.51)
+        return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 6.5) * 0.55
+    if sfx_type == "cash":
+        n = int(0.55 * SR)
+        t = np.arange(n) / SR
+        ring = np.sin(2 * np.pi * 1975 * t) + 0.5 * np.sin(2 * np.pi * 2637 * t)
+        k = highpass(rng.normal(0, 1, n), 3000) * np.exp(-t * 32.0)
+        return (ring * np.exp(-t * 5.0) * 0.45 + k * 0.45)
+    if sfx_type == "level_up":
+        n = int(0.70 * SR)
+        t = np.arange(n) / SR
+        f = np.select([t < 0.12, t < 0.24, t < 0.36], [523, 659, 784], default=1046)
+        return synth_pluck_env(f, t, 4.5) * 0.65
+    if sfx_type == "sneeze":
+        n = int(0.46 * SR)
+        t = np.arange(n) / SR
+        burst = bandpass(rng.normal(0, 1, n), 900, 5200)
+        env = np.where(t < 0.12, (t / 0.12) ** 1.5 * 0.2, np.exp(-(t - 0.12) * 10.0))
+        return np.tanh(burst * env * 2.4) * 0.85
+    if sfx_type == "camera_flash":
+        n = int(0.35 * SR)
+        t = np.arange(n) / SR
+        snap = highpass(rng.normal(0, 1, n), 2200) * np.exp(-t * 55.0) * 0.9
+        whine = np.sin(2 * np.pi * 3400 * t) * np.exp(-t * 8.0) * 0.15
+        return snap + whine
+    if sfx_type == "door_creak":
+        n = int(0.9 * SR)
+        t = np.arange(n) / SR
+        f = 240.0 + 70.0 * np.sin(2 * np.pi * 4.5 * t) + t * 50.0
+        saw = 2.0 * ((np.cumsum(f) / SR) % 1.0) - 1.0
+        return bandpass(saw, 300, 1200) * np.sin(np.pi * t / 0.9) * 0.45
+    if sfx_type == "door_slam":
+        n = int(0.65 * SR)
+        t = np.arange(n) / SR
+        thud = np.sin(2 * np.pi * (85 * np.exp(-t * 14) + 32) * t) * np.exp(-t * 9.0)
+        bang = lowpass(rng.normal(0, 1, n), 900) * np.exp(-t * 18.0) * 0.75
+        return np.tanh((thud + bang) * 1.8) * 0.92
     if sfx_type == "phone_ring":
         n = int(1.1 * SR)
         t = np.arange(n) / SR
@@ -188,27 +308,61 @@ def make_sfx(sfx_type: str):
         n = int(0.08 * SR)
         t = np.arange(n) / SR
         return highpass(rng.normal(0, 1, n), 2400) * np.exp(-t * 95) * 0.85
-    if sfx_type == "riser":
-        n = int(2.6 * SR)
+    if sfx_type == "step":
+        n = int(0.14 * SR)
         t = np.arange(n) / SR
-        freq = 110.0 * (2.0 ** (t * 1.45))
+        return lowpass(rng.normal(0, 1, n), 480) * np.exp(-t * 42) * 0.8
+    if sfx_type == "alarm":
+        n = int(1.0 * SR)
+        t = np.arange(n) / SR
+        env = ((t * 4.0) % 1.0 < 0.5).astype(np.float32)
+        return np.sin(2 * np.pi * 880 * t) * env * 0.42
+    if sfx_type == "thunder":
+        n = int(2.2 * SR)
+        t = np.arange(n) / SR
+        rum = lowpass(rng.normal(0, 1, n), 260) * np.exp(-t * 1.4)
+        crack = bandpass(rng.normal(0, 1, n), 500, 2200) * np.exp(-t * 10.0) * 0.6
+        return np.tanh((rum + crack) * 1.8) * 0.85
+    if sfx_type == "earthquake":
+        n = int(2.4 * SR)
+        t = np.arange(n) / SR
+        rum = lowpass(rng.normal(0, 1, n), 140) * (0.7 + 0.3 * np.sin(t * 9.0))
+        return np.tanh(rum * np.sin(np.pi * t / 2.4) * 2.1) * 0.85
+    if sfx_type == "rain_ambience":
+        n = int(4.0 * SR)
+        t = np.arange(n) / SR
+        env = np.minimum(1.0, t / 0.3) * np.minimum(1.0, (4.0 - t) / 0.3)
+        return bandpass(rng.normal(0, 1, n), 900, 4800) * env * 0.22
+    if sfx_type == "riser":
+        n = int(2.2 * SR)
+        t = np.arange(n) / SR
+        freq = 110.0 * (2.0 ** (t * 1.65))
         phase = 2 * np.pi * np.cumsum(freq) / SR
         noise = bandpass(rng.normal(0, 1, n), 600, 4200) * 0.3
-        env = (t / 2.6) ** 2.1
-        return (np.sin(phase) * 0.5 + noise) * env * 0.7
-    if sfx_type == "boom":
+        env = (t / 2.2) ** 2.0
+        return (np.sin(phase) * 0.5 + noise) * env * 0.72
+    if sfx_type == "reverse_suck":
+        n = int(0.85 * SR)
+        t = np.arange(n) / SR
+        sig = bandpass(rng.normal(0, 1, n), 400, 3600) * ((t / 0.85) ** 2.5)
+        return sig * 0.78
+    if sfx_type in ("boom", "vine_boom"):
         n = int(2.0 * SR)
         t = np.arange(n) / SR
-        f = 95.0 * np.exp(-t * 4.5) + 30.0
+        f = (115.0 if sfx_type == "vine_boom" else 95.0) * np.exp(-t * 4.5) + 30.0
         phase = 2 * np.pi * np.cumsum(f) / SR
-        sub = np.sin(phase) * np.exp(-t * 1.8)
-        hit = lowpass(rng.normal(0, 1, n), 450) * np.exp(-t * 10.0) * 0.6
-        return np.tanh((sub + hit) * 1.6) * 0.9
+        sub = np.sin(phase) * np.exp(-t * 1.7)
+        hit = lowpass(rng.normal(0, 1, n), 450) * np.exp(-t * 10.0) * 0.65
+        return np.tanh((sub + hit) * 1.8) * 0.94
     if sfx_type == "glitch":
         n = int(0.28 * SR)
         t = np.arange(n) / SR
         chop = (np.sin(2 * np.pi * 48 * t) > 0).astype(np.float32)
         return highpass(rng.normal(0, 1, n), 1800) * chop * np.exp(-t * 4) * 0.6
+    if sfx_type == "gasp":
+        n = int(0.32 * SR)
+        t = np.arange(n) / SR
+        return bandpass(rng.normal(0, 1, n), 900, 3200) * np.sin(np.pi * t / 0.32) * 0.52
     if sfx_type == "click":
         n = int(0.05 * SR)
         t = np.arange(n) / SR
@@ -220,25 +374,50 @@ def make_sfx(sfx_type: str):
     return np.zeros(int(0.1 * SR), dtype=np.float32)
 
 
+def synth_pluck_env(freq_arr, t, decay=5.0):
+    phase = 2 * np.pi * np.cumsum(freq_arr) / SR
+    return np.sin(phase) * np.exp(-t * decay)
+
+
+def resolve_time(cue: dict, key: str, seg_map: dict, default_val: float) -> float:
+    seg_key = cue.get("atSeg") if key == "time" else cue.get(f"{key}Seg")
+    if seg_key and seg_key in seg_map:
+        base = seg_map[seg_key]["end"] if key == "end" else seg_map[seg_key]["start"]
+        return float(base) + float(cue.get("offset", cue.get(f"{key}Offset", 0.0)))
+    return float(cue.get(key, default_val))
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--episode", default="episodes/last_voicemail.json")
+    p.add_argument("--episode", default="episodes/door_countdown.json")
     args = p.parse_args()
 
-    with open(args.episode, "r") as f:
+    with open(args.episode, "r", encoding="utf-8") as f:
         ep = json.load(f)
 
-    dur = float(ep.get("duration", 60.0))
+    timeline_path = os.path.join(AUDIO_DIR, "timeline.json")
+    seg_map = {}
+    dur = float(ep.get("duration", 45.0))
+    if os.path.exists(timeline_path):
+        with open(timeline_path, "r", encoding="utf-8") as tf:
+            tl = json.load(tf)
+        if tl.get("episode") == ep.get("id"):
+            dur = float(tl.get("duration", dur))
+            seg_map = {s["id"]: s for s in tl.get("segments", [])}
+
     n = int(SR * dur)
     music = np.zeros((n, 2), dtype=np.float32)
     sfx = np.zeros((n, 2), dtype=np.float32)
 
     for cue in ep.get("musicCues", []):
-        render_mood(music, float(cue["start"]), float(cue["end"]), cue.get("mood", "warm_ambient"))
+        st = resolve_time(cue, "start", seg_map, 0.0)
+        en = resolve_time(cue, "end", seg_map, dur)
+        render_mood(music, st, en, cue.get("mood", "warm_ambient"))
 
     for cue in ep.get("sfxCues", []):
+        at = resolve_time(cue, "time", seg_map, 0.0)
         sig = make_sfx(cue.get("type", "chime"))
-        add_stereo(sfx, float(cue["time"]), sig, gain=float(cue.get("gain", 0.55)), pan=float(cue.get("pan", 0.0)))
+        add_stereo(sfx, at, sig, gain=float(cue.get("gain", 0.55)), pan=float(cue.get("pan", 0.0)))
 
     os.makedirs(AUDIO_DIR, exist_ok=True)
     music = np.tanh(music * 1.1) * 0.92
@@ -248,7 +427,7 @@ def main():
     s_path = os.path.join(AUDIO_DIR, "sfx.wav")
     wavfile.write(m_path, SR, (music * 32767).astype(np.int16))
     wavfile.write(s_path, SR, (sfx * 32767).astype(np.int16))
-    print(f"Saved {m_path} and {s_path} ({dur:.1f}s @ {SR}Hz)")
+    print(f"Saved {m_path} and {s_path} ({dur:.2f}s @ {SR}Hz)")
 
 
 if __name__ == "__main__":

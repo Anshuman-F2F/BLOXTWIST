@@ -1,95 +1,86 @@
-# ROBLOXDUDE Studio
+# ROBLOXDUDE Studio v2
 
-Standalone **3D blocky Roblox-style YouTube Shorts** studio pipeline (`1080×1920`, 9:16) designed for emotional, eerie, and high-concept storytelling Shorts (like `@ItsBlockLore` / Fablebit).
+Automated **3D blocky Roblox-style YouTube Shorts** engine (`1080×1920`, 9:16) engineered for viral **"In This Town..."** storytelling channels — runs **100% in the cloud via GitHub Actions** so you can produce full videos straight from your **phone** (no PC required!).
 
-This repo is completely separate from `stickdude-studio` (keep that for 2D stickman videos!).
+## What's New in v2
+- **5 Ready-to-Render Viral Episodes** (built with tight fast-cut pacing & twists):
+  1. `episodes/door_countdown.json` — *In this town, every door has a countdown 🚪* (Mystery / horror twist)
+  2. `episodes/forgotten_rain.json` — *In this world, forgotten words fall like rain 🌧️* (Emotional tearjerker)
+  3. `episodes/sneeze_swap.json` — *In this town, sneezing swaps your outfit 🤧* (Absurdist comedy + seamless loop)
+  4. `episodes/jump_multiplier.json` — *Every Shoe Has A Jump Multiplier 👟* (Game-logic underdog + `x0.1` / `x100` / `x-100`)
+  5. `episodes/shadow_3am_part1.json` — *In this town, your shadow wakes up at 3 AM (Part 1) 🌑* (Cliffhanger series starter)
+  *(Plus `episodes/last_voicemail.json` kept intact!)*
+- **Floating 3D Visual-Rule Props (`engine/props.js`)**: `door_timer`, `floating_label` / `counter` (with live countdowns!), `balloon`, `rain_cloud` (with glowing falling drops), `heart`, `coin`, `flower`, `suitcase`, `notebook`, `sneaker`, `rope`, `red_string`, `glow_orb`, `basketball`, `shoe_box`, `bolt` — attachable directly to moving characters!
+- **12 Deterministic Low-Poly 3D Worlds (`engine/worlds.js`)**:
+  - New: `town_street` (day/golden/storm/night), `porch_door` (animated swinging door!), `school_hallway`, `basketball_court`, `bridge_quake`, `living_room_night`
+  - Original: `warm_room`, `night_bench_city`, `creepy_hallway`, `marble_mountains`, `poolside_park`, `rooftop_sunset`
+- **Upgraded Character Engine (`engine/characters.js`)**:
+  - Procedural canvas clothing textures (`plain`, `hoodie`, `varsity`, `flannel`, `stripes`, `jersey`, `suit`, `school`, `pajamas`, `banana`, `trench`)
+  - 20 cartoon expressions with blinking, tears, sweat, blush & talking mouth-flap
+  - 13 hair/hat presets (`short`, `messy`, `long`, `ponytail`, `curly`, `afro`, `beanie`, `cap`, `hood`, `bunny_ears`, `banana_hood`, `grandpa`, `bald`)
+  - Accessories (`headphones`, `glasses`, `mustache`, `beard`, `crown`, `backpack`, `scarf`, `cape`)
+  - 25+ animated poses + **per-scene outfit swaps**, growing heads, & giant/shrinking scales
+  - Deterministic entity/shadow figures (with `pack`, `walk`, `look_back`, `reach`, `wave`, glowing eyes!)
+- **Viral Captions & Camera FX (`engine/captions.js` + `engine/studio.js`)**:
+  - Bold 1–2 word spring-pop ALL-CAPS captions with **automatic keyword colors** (yellow active, red danger/twist, green money/rewards, cyan numbers)
+  - Crash zooms (`fovStart`/`fovEnd`), Dutch angles (`rollStart`/`rollEnd`), decaying shake, speed lines, flash transitions, pill rule badge, subtle `@handle` watermark
+- **Zero-Math Auto-Timing (`generate_narration.py` + `generate_audio.py`)**:
+  - `"autoTiming": true` auto-packs speech beats with zero overlap & writes `audio/timeline.json` + **`audio/subtitles.srt`**
+  - `atSeg` / `startSeg` / `endSeg` keep scenes, music, and SFX locked automatically!
+  - **11 Music Moods** (including procedural **`phonk_pulse`**, `sad_musicbox`, `whimsical_town`, `chase_beat`, `epic_rise`)
+  - **26+ Viral SFX** (`vine_boom`, `sneeze`, `camera_flash`, `door_creak`, `door_slam`, `earthquake`, `thunder`, `cash`, `level_up`, `pop`, `bounce`, `coin`, `reverse_suck`, `rain_ambience`, etc.)
+- **One-Tap Phone Export Bundle**: Every GitHub Actions run uploads:
+  - `output/*.mp4` (1080×1920 H.264 + AAC)
+  - `output/cover.jpg` (thumbnail frame)
+  - `output/metadata.txt` (ready-to-copy YouTube Title, Description, Tags, Pinned Comment)
+  - `audio/subtitles.srt` (for YouTube Shorts Search indexing)
+  - `preview_frames/contact_sheet.jpg`
 
-## What's Included
-- **Three.js 3D Blocky Engine (`engine/`, offline-bundled `vendor/three.module.min.js`)**:
-  - `engine/characters.js` — Articulated R6-style blocky character rigs with hair/beanie/headphones, held phone prop, animated blinking & streaming-tear **2D canvas face decals**, plus creepy glowing-eye entities
-  - `engine/worlds.js` — 6 atmospheric low-poly 3D worlds with procedural sky domes, shadows, lighting, and particles
-  - `engine/captions.js` — Bold ALL-CAPS `Poppins-Black` captions with thick black outline and **bright yellow (`#FFE600`) active-word highlight**, vignette, glitch flashes, dramatic twist title cards, and an animated `ROBLOXDUDE` subscribe outro
-  - `engine/studio.js` — Keyframed cinematic camera cuts, dolly/pan/shake, and 1080×1920 WebGL + 2D overlay compositor
-- **AI Narration & Word Timings** (`generate_narration.py` via `edge-tts`)
-- **Caption Chunker** (`build_captions.py` → 1–3 word punchy chunks)
-- **Procedural Music & SFX** (`generate_audio.py` → 6 music moods + 10 synchronized SFX)
-- **Sidechain-Ducked Master Mixer** (`mix_master_audio.py` with dramatic `silenceWindows`)
-- **Parallel WebGL + FFmpeg Renderer** (`render_video.py` for preview contact sheets & full MP4 export)
-- **GitHub Actions Automation** (`.github/workflows/render.yml`) — render previews or full MP4s right in the cloud!
-- **Episode Scaffolder** (`new_episode.py` + `episodes/TEMPLATE.json`)
-- **Included Demo Episode**: `episodes/last_voicemail.json` (*"You Can Buy Back 10 Seconds"*, 60s original story with emotional twist)
+---
 
-## Directory Structure
-```
-ROBLOXDUDE/
-├── .github/workflows/render.yml
-├── engine/
-│   ├── characters.js
-│   ├── worlds.js
-│   ├── captions.js
-│   └── studio.js
-├── episodes/
-│   ├── last_voicemail.json
-│   └── TEMPLATE.json
-├── vendor/three.module.min.js
-├── fonts/
-├── studio.html
-├── generate_narration.py
-├── build_captions.py
-├── generate_audio.py
-├── mix_master_audio.py
-├── render_video.py
-├── new_episode.py
-└── requirements.txt
-```
+## Phone-Only Quick Start (No Computer Needed!)
 
-## Quick Start (Local)
+1. Open this repo in the **GitHub app** or mobile browser (Desktop site if needed).
+2. Tap **Actions** → **Render ROBLOXDUDE Short** → **Run workflow**.
+3. Pick an episode from the dropdown (e.g. `episodes/door_countdown.json`), type your channel name in **brand** (default `BlockTown Tales`), choose **`full`**, and tap **Run workflow**.
+4. Wait ~3–6 minutes, open the finished run, and download **`robloxdude-video`** (zip containing the MP4, cover image, SRT, and `metadata.txt`).
+5. Unzip on your phone and upload directly to YouTube Shorts using the Title/Description/Tags/Comment from `metadata.txt`!
+
+*(Tip: run `preview` mode first to check the contact sheet in ~1–2 minutes before doing a full MP4 render.)*
+
+---
+
+## Local CLI Usage (Optional)
+
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 playwright install chromium
 
-# 1. Generate voiceover, captions, music, SFX & master mix
-python3 generate_narration.py --episode episodes/last_voicemail.json
-python3 build_captions.py
-python3 generate_audio.py --episode episodes/last_voicemail.json
-python3 mix_master_audio.py --episode episodes/last_voicemail.json
+EP=episodes/door_countdown.json
+python3 generate_narration.py --episode "$EP"
+python3 build_captions.py --episode "$EP"
+python3 generate_audio.py --episode "$EP"
+python3 mix_master_audio.py --episode "$EP"
 
-# 2. Preview all scenes as a contact sheet (preview_frames/contact_sheet.jpg)
-python3 render_video.py --episode episodes/last_voicemail.json --preview
+# Preview contact sheet + cover.jpg + metadata.txt
+python3 render_video.py --episode "$EP" --preview --brand "BlockTown Tales"
 
-# 3. Render full 1080x1920 MP4 (output/ROBLOXDUDE_Last_Voicemail.mp4)
-python3 render_video.py --episode episodes/last_voicemail.json --full --fps 30 --workers 3
+# Full 1080x1920 MP4 render
+python3 render_video.py --episode "$EP" --full --fps 30 --workers 2 --brand "BlockTown Tales"
 ```
-
-## Render on GitHub Actions
-1. Push a new episode JSON into `episodes/`.
-2. Open the **Actions** tab → **Render ROBLOXDUDE Short** → **Run workflow**.
-3. Pick your episode path and mode (`preview` or `full`).
-4. Download the finished contact sheet or `.mp4` from the workflow artifacts!
-
-## Episode Reference
-
-### World Presets (`scene.world`)
-`warm_room` · `night_bench_city` · `creepy_hallway` · `marble_mountains` · `poolside_park` · `rooftop_sunset`
-
-### Character Face Expressions (`actor.expression`)
-`neutral` · `happy` · `smile` · `sad` · `crying` · `shocked` · `scared` · `creepy` · `determined` · `sleeping` · `blank`
-
-### Character Poses (`actor.pose`)
-`idle` · `walk` · `run` · `sit` · `hold_phone` · `cry_phone` · `wave` · `point` · `shock` · `slump` · `look_up` · `reach`
-
-### Hair Styles (`character.hairStyle`)
-`short` · `messy` · `long` · `beanie` · `bald` (plus `"headphones": true` and `"type": "entity"` for glowing-eye shadow figures)
-
-### Music Moods (`musicCues[].mood`)
-`warm_ambient` · `emotional_piano` · `playful_pluck` · `mystery_drone` · `horror_tension` · `outro_sting`
-
-### SFX Types (`sfxCues[].type`)
-`chime` · `whoosh` · `phone_ring` · `heartbeat` · `clock_tick` · `riser` · `boom` · `glitch` · `click` · `bell`
 
 ## Create a New Episode
+
 ```bash
-python3 new_episode.py the_mirror_rule --title "Never Look at a Mirror at 3AM" --duration 120
+python3 new_episode.py the_lie_clock \
+  --title "In this town, lying ages you" \
+  --preset mystery \
+  --brand "BlockTown Tales"
 ```
-Edit `episodes/the_mirror_rule.json`, then run the pipeline locally or via GitHub Actions.
+Presets: `mystery` · `emotional` · `comedy` · `multiplier` · `series_part1`
+
+## YouTube Monetization & Policy Notes
+- Upload with **Made for kids: No**, **Category: Entertainment**, **Language: English**, **Shorts remixing: Allow**.
+- Always customize scripts, titles, and brand names so every upload is original (avoids YouTube's channel-level *Inauthentic Content* policy).
+- Check `edge-tts` / music licensing terms before commercial use if you later upgrade voiceover to a paid commercial TTS API.
