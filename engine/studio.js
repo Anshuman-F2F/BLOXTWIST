@@ -235,7 +235,7 @@ async function init() {
     }
 
     if (sc.type === 'outro') {
-      drawOutroCard(ctx, W, H, t, episode.brand || 'BLOCKTOWN TALES', sc.tagline || 'SUBSCRIBE FOR MORE STORIES');
+      drawOutroCard(ctx, W, H, t, episode.brand || 'BLOXTWIST', sc.tagline || 'SUBSCRIBE FOR MORE STORIES');
       drawCaptions(ctx, W, H, t, captions, { ...(episode.captionStyle || {}), y: H * 0.84, fontSize: 78 });
       return;
     }
@@ -384,6 +384,6 @@ async function init() {
 }
 
 init().catch((err) => {
-  console.error('ROBLOXDUDE init error:', err);
+  console.error('BLOXTWIST init error:', err);
   window.INIT_ERROR = String(err);
 });

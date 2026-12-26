@@ -1,18 +1,18 @@
 {
   "id": "sneeze_swap",
   "title": "In this town, sneezing swaps your outfit 🤧",
-  "brand": "BlockTown Tales",
-  "watermark": "@blocktowntales",
+  "brand": "BloxTwist",
+  "watermark": "@bloxtwist",
   "autoTiming": true,
   "beatGap": 0.08,
   "leadIn": 0.10,
   "tailPad": 0.10,
   "voice": "en-US-AndrewNeural",
-  "output": "output/BlockTownTales_Sneeze_Swap.mp4",
+  "output": "output/BloxTwist_Sneeze_Swap.mp4",
   "coverTime": 18.0,
   "youtube": {
     "title": "In this town, sneezing swaps your outfit 🤧",
-    "description": "Every sneeze swaps your clothes with the closest person — and today is School Picture Day.\n\nSubscribe to BlockTown Tales for daily weird towns!\n\n#roblox #shorts #funny #inthistown",
+    "description": "Every sneeze swaps your clothes with the closest person — and today is School Picture Day.\n\nSubscribe to BloxTwist for daily weird towns!\n\n#roblox #shorts #funny #inthistown",
     "tags": ["roblox", "roblox animation", "in this town", "funny roblox", "school picture day", "comedy shorts", "shorts"],
     "pinnedComment": "Who would you accidentally swap outfits with? 😂"
   },

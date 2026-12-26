@@ -1,4 +1,4 @@
-# ROBLOXDUDE Studio v2
+# BLOXTWIST Studio
 
 Automated **3D blocky Roblox-style YouTube Shorts** engine (`1080×1920`, 9:16) engineered for viral **"In This Town..."** storytelling channels — runs **100% in the cloud via GitHub Actions** so you can produce full videos straight from your **phone** (no PC required!).
 
@@ -41,9 +41,9 @@ Automated **3D blocky Roblox-style YouTube Shorts** engine (`1080×1920`, 9:16) 
 ## Phone-Only Quick Start (No Computer Needed!)
 
 1. Open this repo in the **GitHub app** or mobile browser (Desktop site if needed).
-2. Tap **Actions** → **Render ROBLOXDUDE Short** → **Run workflow**.
-3. Pick an episode from the dropdown (e.g. `episodes/door_countdown.json`), type your channel name in **brand** (default `BlockTown Tales`), choose **`full`**, and tap **Run workflow**.
-4. Wait ~3–6 minutes, open the finished run, and download **`robloxdude-video`** (zip containing the MP4, cover image, SRT, and `metadata.txt`).
+2. Tap **Actions** → **Render BLOXTWIST Short** → **Run workflow**.
+3. Pick an episode from the dropdown (e.g. `episodes/door_countdown.json`), type your channel name in **brand** (default `BloxTwist`), choose **`full`**, and tap **Run workflow**.
+4. Wait ~3–6 minutes, open the finished run, and download **`bloxtwist-video`** (zip containing the MP4, cover image, SRT, and `metadata.txt`).
 5. Unzip on your phone and upload directly to YouTube Shorts using the Title/Description/Tags/Comment from `metadata.txt`!
 
 *(Tip: run `preview` mode first to check the contact sheet in ~1–2 minutes before doing a full MP4 render.)*
@@ -64,10 +64,10 @@ python3 generate_audio.py --episode "$EP"
 python3 mix_master_audio.py --episode "$EP"
 
 # Preview contact sheet + cover.jpg + metadata.txt
-python3 render_video.py --episode "$EP" --preview --brand "BlockTown Tales"
+python3 render_video.py --episode "$EP" --preview --brand "BloxTwist"
 
 # Full 1080x1920 MP4 render
-python3 render_video.py --episode "$EP" --full --fps 30 --workers 2 --brand "BlockTown Tales"
+python3 render_video.py --episode "$EP" --full --fps 30 --workers 2 --brand "BloxTwist"
 ```
 
 ## Create a New Episode
@@ -76,7 +76,7 @@ python3 render_video.py --episode "$EP" --full --fps 30 --workers 2 --brand "Blo
 python3 new_episode.py the_lie_clock \
   --title "In this town, lying ages you" \
   --preset mystery \
-  --brand "BlockTown Tales"
+  --brand "BloxTwist"
 ```
 Presets: `mystery` · `emotional` · `comedy` · `multiplier` · `series_part1`
 

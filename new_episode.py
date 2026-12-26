@@ -1,8 +1,8 @@
 """
-Scaffolds a new ROBLOXDUDE v2 episode JSON with autoTiming enabled.
+Scaffolds a new BLOXTWIST episode JSON with autoTiming enabled.
 
 Usage:
-  python3 new_episode.py the_lie_clock --title "In this town, lying ages you" --preset mystery --brand "BlockTown Tales"
+  python3 new_episode.py the_lie_clock --title "In this town, lying ages you" --preset mystery --brand "BloxTwist"
 """
 import argparse
 import json
@@ -25,7 +25,7 @@ def main():
     p.add_argument("slug", help="Episode filename slug (e.g. the_lie_clock)")
     p.add_argument("--title", default="In this town, nobody tells the truth")
     p.add_argument("--preset", choices=list(PRESET_MOODS.keys()), default="mystery")
-    p.add_argument("--brand", default="BlockTown Tales")
+    p.add_argument("--brand", default="BloxTwist")
     args = p.parse_args()
 
     slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", args.slug).strip("_").lower()
@@ -37,7 +37,7 @@ def main():
     ep["title"] = args.title
     ep["brand"] = args.brand
     ep["watermark"] = "@" + re.sub(r"[^a-z0-9]", "", args.brand.lower())
-    ep["output"] = f"output/{re.sub(r'[^A-Za-z0-9]', '', args.brand) or 'ROBLOXDUDE'}_{slug}.mp4"
+    ep["output"] = f"output/{re.sub(r'[^A-Za-z0-9]', '', args.brand) or 'BLOXTWIST'}_{slug}.mp4"
     ep["youtube"]["title"] = args.title
     if ep.get("musicCues"):
         ep["musicCues"][0]["mood"] = mood_a

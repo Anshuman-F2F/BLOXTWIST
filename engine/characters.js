@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 
 /**
- * ROBLOXDUDE v2 Character Engine
+ * BLOXTWIST Character Engine
  * Procedural R6+ blocky characters with:
  * - Crisp 2D canvas face decals (20 expressions, blinking, streaming tears, sweat, blush, talking mouth-flap)
  * - Procedural canvas clothing textures (hoodie, varsity, flannel, stripes, jersey, suit, school, pajamas, banana)

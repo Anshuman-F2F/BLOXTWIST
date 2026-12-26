@@ -1,18 +1,18 @@
 {
   "id": "my_new_story",
   "title": "In this town, every lie floats away 🎈",
-  "brand": "BlockTown Tales",
-  "watermark": "@blocktowntales",
+  "brand": "BloxTwist",
+  "watermark": "@bloxtwist",
   "autoTiming": true,
   "beatGap": 0.10,
   "leadIn": 0.12,
   "tailPad": 0.25,
   "voice": "en-US-AndrewNeural",
-  "output": "output/BlockTownTales_My_New_Story.mp4",
+  "output": "output/BloxTwist_My_New_Story.mp4",
   "coverTime": 1.8,
   "youtube": {
     "title": "In this town, every lie floats away 🎈",
-    "description": "In this town, every story has one strange rule.\n\nSubscribe to BlockTown Tales for the next twist!\n\n#roblox #shorts #animation #inthistown",
+    "description": "In this town, every story has one strange rule.\n\nSubscribe to BloxTwist for the next twist!\n\n#roblox #shorts #animation #inthistown",
     "tags": ["roblox", "roblox animation", "in this town", "roblox stories", "shorts"],
     "pinnedComment": "Would you survive in this town? 👇"
   },

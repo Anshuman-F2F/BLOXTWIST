@@ -1,5 +1,5 @@
 /**
- * ROBLOXDUDE v2 Overlay & Viral Captions Renderer
+ * BLOXTWIST Overlay & Viral Captions Renderer
  * - Bold ALL-CAPS Poppins-Black / Bangers 1-2 word spring-pop captions
  * - Smart semantic color highlighting:
  *     active spoken word -> bright yellow (#FFE600) with lift
@@ -246,7 +246,7 @@ export function drawTitleCard(ctx, width, height, text, subtext = '', accent = '
   ctx.restore();
 }
 
-export function drawOutroCard(ctx, width, height, t, brand = 'BLOCKTOWN TALES', tagline = 'SUBSCRIBE FOR PART 2') {
+export function drawOutroCard(ctx, width, height, t, brand = 'BLOXTWIST', tagline = 'SUBSCRIBE FOR PART 2') {
   ctx.save();
   const bg = ctx.createRadialGradient(width / 2, height / 2, 80, width / 2, height / 2, height * 0.65);
   bg.addColorStop(0, '#142640');

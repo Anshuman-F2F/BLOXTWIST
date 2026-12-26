@@ -1,4 +1,4 @@
-name: Render ROBLOXDUDE Short
+name: Render BLOXTWIST Short
 
 on:
   workflow_dispatch:
@@ -22,9 +22,9 @@ on:
         default: ""
         type: string
       brand:
-        description: "Channel name override (e.g. BlockTown Tales)"
+        description: "Channel name override (e.g. BloxTwist)"
         required: false
-        default: "BlockTown Tales"
+        default: "BloxTwist"
         type: string
       mode:
         description: "Render preview contact sheet or full MP4"
@@ -98,7 +98,7 @@ jobs:
         if: ${{ inputs.mode == 'preview' }}
         uses: actions/upload-artifact@v4
         with:
-          name: robloxdude-preview
+          name: bloxtwist-preview
           path: |
             preview_frames/
             output/cover.jpg
@@ -109,7 +109,7 @@ jobs:
         if: ${{ inputs.mode == 'full' }}
         uses: actions/upload-artifact@v4
         with:
-          name: robloxdude-video
+          name: bloxtwist-video
           path: |
             output/*.mp4
             output/cover.jpg

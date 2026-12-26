@@ -1,5 +1,5 @@
 """
-ROBLOXDUDE v2 Procedural Stereo Music & Synchronized SFX Generator (48kHz WAV)
+BLOXTWIST Procedural Stereo Music & Synchronized SFX Generator (48kHz WAV)
 Supports auto-alignment via `atSeg` (reads audio/timeline.json) AND manual `time` / `start` / `end`.
 
 Music moods (11):

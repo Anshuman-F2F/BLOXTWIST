@@ -1,5 +1,5 @@
 """
-ROBLOXDUDE v2 Parallel Headless Chromium (Three.js WebGL) + FFmpeg Renderer
+BLOXTWIST Parallel Headless Chromium (Three.js WebGL) + FFmpeg Renderer
 Also auto-exports:
   - output/cover.jpg    (high-contrast vertical thumbnail frame for YouTube Shorts)
   - output/metadata.txt (copy-paste Title, Description, Tags, Pinned Comment)
@@ -7,7 +7,7 @@ Also auto-exports:
 
 Usage:
   python3 render_video.py --episode episodes/door_countdown.json --preview
-  python3 render_video.py --episode episodes/door_countdown.json --full --fps 30 --workers 3 --brand "BlockTown Tales"
+  python3 render_video.py --episode episodes/door_countdown.json --full --fps 30 --workers 3 --brand "BloxTwist"
 """
 import argparse
 import base64
@@ -66,7 +66,7 @@ def write_metadata(ep: dict, brand: str = ""):
     title = meta.get("title", ep.get("title", "New Story"))
     desc = meta.get(
         "description",
-        f"In this town, every story has one strange rule.\n\nSubscribe to {brand or ep.get('brand', 'BlockTown Tales')} for the next twist!\n\n#roblox #shorts #animation",
+        f"In this town, every story has one strange rule.\n\nSubscribe to {brand or ep.get('brand', 'BloxTwist')} for the next twist!\n\n#roblox #shorts #animation",
     )
     tags = ", ".join(meta.get("tags", ["roblox", "roblox animation", "in this town", "roblox stories", "shorts"]))
     pinned = meta.get("pinnedComment", "Would YOU break this rule? Comment below! 👇")
@@ -204,7 +204,7 @@ def render_full(port: int, episode_rel: str, fps: int, n_workers: int, brand: st
         ep = json.load(f)
     write_metadata(ep, brand)
     dur = get_resolved_duration(ep)
-    out_mp4 = os.path.join(ROOT, ep.get("output", f"output/ROBLOXDUDE_{ep.get('id', 'video')}.mp4"))
+    out_mp4 = os.path.join(ROOT, ep.get("output", f"output/BLOXTWIST_{ep.get('id', 'video')}.mp4"))
     total_frames = int(round(dur * fps))
 
     seg_dir = os.path.join(ROOT, "segments")

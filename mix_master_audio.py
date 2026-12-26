@@ -1,5 +1,5 @@
 """
-ROBLOXDUDE v2 Master Audio Mixer
+BLOXTWIST Master Audio Mixer
 Mixes narration clips, background music, and SFX into audio/master_audio.wav (48kHz stereo)
 with smooth sidechain ducking, dramatic silence windows, and mobile-punchy loudness.
 """

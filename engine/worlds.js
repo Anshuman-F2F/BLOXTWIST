@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 
 /**
- * ROBLOXDUDE v2 World Presets (12 deterministic low-poly atmospheric 3D worlds)
+ * BLOXTWIST World Presets (12 deterministic low-poly atmospheric 3D worlds)
  * Original 6:
  *   warm_room · night_bench_city · creepy_hallway · marble_mountains · poolside_park · rooftop_sunset
  * New Viral "In This Town" 6:

@@ -1,5 +1,5 @@
 """
-ROBLOXDUDE v2 Narration Engine
+BLOXTWIST Narration Engine
 Synthesizes per-segment AI narration with word-level timestamps using edge-tts.
 Features:
 - autoTiming mode (`"autoTiming": true` in episode JSON): tightly packs beats with zero overlaps

@@ -1,5 +1,5 @@
 """
-ROBLOXDUDE v2 Caption Chunker
+BLOXTWIST Caption Chunker
 Groups word-level timestamps from audio/narration_meta.json into punchy 1-2 word
 ALL-CAPS YouTube Shorts caption chunks with semantic keyword tagging:
   - danger: red pop (horror/twist words)

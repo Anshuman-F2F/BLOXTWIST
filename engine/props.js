@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 
 /**
- * ROBLOXDUDE v2 Props & Floating Visual-Rule Engine
+ * BLOXTWIST Props & Floating Visual-Rule Engine
  * Viral "In This Town" stories rely on props readable on mute in <0.5s:
  * - floating_label / counter (bold outlined sprite billboarding toward camera; supports animated countdown!)
  * - door_timer               (glowing digital LCD countdown screen mounted over doors)

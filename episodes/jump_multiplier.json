@@ -1,18 +1,18 @@
 {
   "id": "jump_multiplier",
   "title": "Every Shoe Has A Jump Multiplier 👟",
-  "brand": "BlockTown Tales",
-  "watermark": "@blocktowntales",
+  "brand": "BloxTwist",
+  "watermark": "@bloxtwist",
   "autoTiming": true,
   "beatGap": 0.09,
   "leadIn": 0.12,
   "tailPad": 0.25,
   "voice": "en-US-ChristopherNeural",
-  "output": "output/BlockTownTales_Jump_Multiplier.mp4",
+  "output": "output/BloxTwist_Jump_Multiplier.mp4",
   "coverTime": 1.6,
   "youtube": {
     "title": "Every Shoe Has A Jump Multiplier 👟",
-    "description": "Everyone laughed when my sneakers rolled x0.1. Then the bridge broke.\n\nSubscribe to BlockTown Tales for more multiplier stories!\n\n#roblox #shorts #gaming #animation",
+    "description": "Everyone laughed when my sneakers rolled x0.1. Then the bridge broke.\n\nSubscribe to BloxTwist for more multiplier stories!\n\n#roblox #shorts #gaming #animation",
     "tags": ["roblox", "roblox animation", "damage multiplier", "jump multiplier", "in this town", "gaming shorts", "shorts"],
     "pinnedComment": "Would you pick x100 or x0.1? Be honest 😂"
   },

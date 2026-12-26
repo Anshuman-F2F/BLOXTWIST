@@ -1,14 +1,14 @@
 {
   "id": "shadow_3am_part1",
   "title": "In this town, your shadow wakes up at 3 AM (Part 1) 🌑",
-  "brand": "BlockTown Tales",
-  "watermark": "@blocktowntales",
+  "brand": "BloxTwist",
+  "watermark": "@bloxtwist",
   "autoTiming": true,
   "beatGap": 0.10,
   "leadIn": 0.12,
   "tailPad": 0.35,
   "voice": "en-US-AndrewNeural",
-  "output": "output/BlockTownTales_Shadow_3AM_Pt1.mp4",
+  "output": "output/BloxTwist_Shadow_3AM_Pt1.mp4",
   "coverTime": 18.0,
   "youtube": {
     "title": "In this town, your shadow wakes up at 3 AM (Part 1) 🌑",

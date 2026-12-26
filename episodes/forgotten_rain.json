@@ -1,18 +1,18 @@
 {
   "id": "forgotten_rain",
   "title": "In this world, forgotten words fall like rain 🌧️",
-  "brand": "BlockTown Tales",
-  "watermark": "@blocktowntales",
+  "brand": "BloxTwist",
+  "watermark": "@bloxtwist",
   "autoTiming": true,
   "beatGap": 0.12,
   "leadIn": 0.12,
   "tailPad": 0.35,
   "voice": "en-US-AndrewNeural",
-  "output": "output/BlockTownTales_Forgotten_Rain.mp4",
+  "output": "output/BloxTwist_Forgotten_Rain.mp4",
   "coverTime": 14.0,
   "youtube": {
     "title": "In this world, forgotten words fall like rain 🌧️",
-    "description": "Every time someone forgets to say 'I love you', a glowing drop falls on their roof. Then my grandpa's house flooded.\n\nSubscribe to BlockTown Tales for more emotional stories!\n\n#roblox #shorts #emotional #inthistown",
+    "description": "Every time someone forgets to say 'I love you', a glowing drop falls on their roof. Then my grandpa's house flooded.\n\nSubscribe to BloxTwist for more emotional stories!\n\n#roblox #shorts #emotional #inthistown",
     "tags": ["roblox", "roblox animation", "in this world", "emotional story", "sad roblox story", "grandpa", "shorts"],
     "pinnedComment": "Go tell someone you love them today. ❤️"
   },

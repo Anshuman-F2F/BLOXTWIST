@@ -1,18 +1,18 @@
 {
   "id": "door_countdown",
   "title": "In this town, every door has a countdown 🚪",
-  "brand": "BlockTown Tales",
-  "watermark": "@blocktowntales",
+  "brand": "BloxTwist",
+  "watermark": "@bloxtwist",
   "autoTiming": true,
   "beatGap": 0.10,
   "leadIn": 0.12,
   "tailPad": 0.25,
   "voice": "en-US-AndrewNeural",
-  "output": "output/BlockTownTales_Door_Countdown.mp4",
+  "output": "output/BloxTwist_Door_Countdown.mp4",
   "coverTime": 1.6,
   "youtube": {
     "title": "In this town, every door has a countdown 🚪",
-    "description": "In this town, a glowing timer floats above every front door. Nobody knows what happens at zero.\n\nSubscribe to BlockTown Tales for the next twist!\n\n#roblox #shorts #animation #inthistown",
+    "description": "In this town, a glowing timer floats above every front door. Nobody knows what happens at zero.\n\nSubscribe to BloxTwist for the next twist!\n\n#roblox #shorts #animation #inthistown",
     "tags": ["roblox", "roblox animation", "in this town", "roblox stories", "mystery shorts", "plot twist", "shorts"],
     "pinnedComment": "Would you open the door at 00:00? 👇"
   },
